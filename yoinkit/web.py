@@ -26,7 +26,7 @@ def _open_folder(path: Path) -> None:
         subprocess.Popen(["xdg-open", str(path)])
 
 
-def make_handler(manager: JobManager, port: int):
+def make_handler(manager: JobManager, port: int, on_quit=None):
     page = resources.files("yoinkit").joinpath("static/index.html").read_bytes()
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
@@ -93,6 +93,10 @@ def make_handler(manager: JobManager, port: int):
             if self.path == "/api/open":
                 _open_folder(manager.output_dir)
                 return self._json(200, {"ok": True})
+            if self.path == "/api/quit" and on_quit:
+                self._json(200, {"ok": True})
+                threading.Thread(target=on_quit, daemon=True).start()
+                return
             if self.path == "/api/clear":
                 manager.clear_done()
                 return self._json(200, {"ok": True})
@@ -111,7 +115,7 @@ def serve(port: int = 8765, open_browser: bool = True, **manager_kwargs) -> None
     url = f"http://127.0.0.1:{port}/"
     manager = JobManager(**manager_kwargs)
     try:
-        server = _Server(("127.0.0.1", port), make_handler(manager, port))
+        server = _Server(("127.0.0.1", port), make_handler(manager, port, on_quit=lambda: server.shutdown()))
     except OSError:
         # Most likely yoinkit is already open (e.g. the .exe was double-clicked twice).
         print(f"Port {port} is busy, so yoinkit is probably already running. Opening {url}")

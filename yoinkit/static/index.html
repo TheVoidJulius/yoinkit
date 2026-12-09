@@ -76,6 +76,10 @@
   @keyframes pulse { from { opacity: .5 } to { opacity: 1 } }
   footer { margin-top: 48px; color: var(--mute); font-size: 12.5px; text-align: center; }
   footer a { color: var(--mute); }
+  .linkbtn { border: 0; padding: 0; color: var(--mute); text-decoration: underline; font-weight: 400; font-size: inherit; }
+  .linkbtn:hover { color: var(--ink); }
+  .stopped { text-align: center; padding-top: 30vh; color: var(--mute); }
+  .stopped h1 { color: var(--ink); margin-bottom: 8px; }
   kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 11px; }
 </style>
 </head>
@@ -117,7 +121,7 @@
   </div>
   <div class="jobs" id="jobs"><div class="empty">Nothing yet. Tip: press <kbd>Ctrl</kbd>+<kbd>V</kbd> anywhere on this page.</div></div>
 
-  <footer>Saving to <span id="out">…</span> · Powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> · Only download what you have the right to.</footer>
+  <footer>Saving to <span id="out">…</span> · Powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> · Only download what you have the right to. · <button class="linkbtn" id="quit">Quit yoinkit</button></footer>
 </main>
 
 <script>
@@ -270,11 +274,18 @@ document.addEventListener("paste", (e) => {
   if (supported(text)) { $("url").value = text; onUrlChange(); }
 });
 $("open").onclick = () => api("/api/open", {});
+$("quit").onclick = async () => {
+  const busy = (await api("/api/jobs")).jobs.some((j) => ["queued", "downloading", "processing"].includes(j.status));
+  if (busy && !confirm("Downloads are still running. Quit anyway?")) return;
+  await api("/api/quit", {}).catch(() => {});
+  clearInterval(poller);
+  document.querySelector("main").innerHTML = '<div class="stopped"><h1>yoink<span>it</span> has stopped</h1><p>You can close this tab. Open the app again whenever you need it.</p></div>';
+};
 $("clear").onclick = () => api("/api/clear", {}).then(refresh);
 
 renderQualities();
 refresh();
-setInterval(refresh, 700);
+const poller = setInterval(refresh, 700);
 </script>
 </body>
 </html>

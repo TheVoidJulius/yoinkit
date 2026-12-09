@@ -1,8 +1,12 @@
-# PyInstaller spec for the single-file Windows build.
+# PyInstaller spec for the standalone builds (Windows .exe, macOS .app, Linux binary).
 # Install the package first, then build from the repo root:
-#   pip install . pyinstaller
+#   pip install . pyinstaller pillow
 #   pyinstaller packaging/yoinkit.spec
+import sys
+
 from PyInstaller.utils.hooks import collect_all, collect_data_files
+
+from yoinkit import __version__  # noqa: E402
 
 datas, binaries, hiddenimports = collect_all("imageio_ffmpeg")  # bundles the ffmpeg binary
 datas += collect_data_files("yoinkit")  # the web UI page
@@ -16,13 +20,25 @@ a = Analysis(
     excludes=["pytest", "PIL", "numpy"],
 )
 pyz = PYZ(a.pure)
-exe = EXE(
-    pyz,
-    a.scripts,
-    a.binaries,
-    a.datas,
-    name="yoinkit",
-    icon="icon.ico",
-    console=True,
-    upx=False,
-)
+
+if sys.platform == "darwin":
+    # A normal double-clickable app: no Terminal window. Quit from the page's "Quit yoinkit" link.
+    exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="yoinkit",
+              console=False, upx=False, argv_emulation=False)
+    coll = COLLECT(exe, a.binaries, a.datas, name="yoinkit", upx=False)
+    app = BUNDLE(
+        coll,
+        name="yoinkit.app",
+        icon="icon.png",
+        bundle_identifier="io.github.thevoidjulius.yoinkit",
+        version=__version__,
+        info_plist={"CFBundleShortVersionString": __version__, "NSHighResolutionCapable": True},
+    )
+else:
+    exe = EXE(
+        pyz, a.scripts, a.binaries, a.datas,
+        name="yoinkit",
+        icon="icon.ico" if sys.platform == "win32" else None,
+        console=True,
+        upx=False,
+    )
