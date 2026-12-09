@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vidsnag"
+dynamic = ["version"]
+description = "Paste a link, get the video in top quality: YouTube, Instagram, X/Twitter and TikTok in one place."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "yt-dlp>=2025.1.1",
+    "imageio-ffmpeg>=0.5",
+]
+keywords = ["video", "downloader", "youtube", "instagram", "twitter", "tiktok", "yt-dlp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+vidsnag = "vidsnag.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/TheVoidJulius/vidsnag"
+Issues = "https://github.com/TheVoidJulius/vidsnag/issues"
+
+[tool.setuptools]
+packages = ["vidsnag"]
+
+[tool.setuptools.dynamic]
+version = { attr = "vidsnag.__version__" }
+
+[tool.setuptools.package-data]
+vidsnag = ["static/*"]
