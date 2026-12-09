@@ -29,7 +29,7 @@ PLATFORM_LABELS = {
 # Quality presets. Video presets cap the height; "best" takes whatever is highest.
 QUALITIES = ("best", "2160", "1440", "1080", "720", "480", "audio")
 
-DEFAULT_OUTPUT = Path.home() / "Downloads" / "vidsnag"
+DEFAULT_OUTPUT = Path.home() / "Downloads" / "yoinkit"
 
 _URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 

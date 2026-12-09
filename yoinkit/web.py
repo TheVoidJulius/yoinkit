@@ -27,11 +27,11 @@ def _open_folder(path: Path) -> None:
 
 
 def make_handler(manager: JobManager, port: int):
-    page = resources.files("vidsnag").joinpath("static/index.html").read_bytes()
+    page = resources.files("yoinkit").joinpath("static/index.html").read_bytes()
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = f"vidsnag/{__version__}"
+        server_version = f"yoinkit/{__version__}"
 
         def log_message(self, *args) -> None:  # keep the terminal quiet
             pass
@@ -105,7 +105,7 @@ def serve(port: int = 8765, open_browser: bool = True, **manager_kwargs) -> None
     manager = JobManager(**manager_kwargs)
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(manager, port))
     url = f"http://127.0.0.1:{port}/"
-    print(f"vidsnag is running at {url}  (Ctrl+C to stop)")
+    print(f"yoinkit is running at {url}  (Ctrl+C to stop)")
     print(f"Saving to {manager.output_dir}")
     if open_browser:
         threading.Timer(0.5, webbrowser.open, args=(url,)).start()

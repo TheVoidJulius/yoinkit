@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vidsnag"
+name = "yoinkit"
 dynamic = ["version"]
 description = "Paste a link, get the video in top quality: YouTube, Instagram, X/Twitter and TikTok in one place."
 readme = "README.md"
@@ -25,17 +25,18 @@ classifiers = [
 dev = ["pytest>=8"]
 
 [project.scripts]
-vidsnag = "vidsnag.cli:main"
+yoinkit = "yoinkit.cli:main"
+yoink = "yoinkit.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/TheVoidJulius/vidsnag"
-Issues = "https://github.com/TheVoidJulius/vidsnag/issues"
+Homepage = "https://github.com/TheVoidJulius/yoinkit"
+Issues = "https://github.com/TheVoidJulius/yoinkit/issues"
 
 [tool.setuptools]
-packages = ["vidsnag"]
+packages = ["yoinkit"]
 
 [tool.setuptools.dynamic]
-version = { attr = "vidsnag.__version__" }
+version = { attr = "yoinkit.__version__" }
 
 [tool.setuptools.package-data]
-vidsnag = ["static/*"]
+yoinkit = ["static/*"]

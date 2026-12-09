@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vidsnag</title>
+<title>yoinkit</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><path d='M10 9l13 7-13 7z' fill='%23141210'/></svg>">
 <style>
   :root {
@@ -83,7 +83,7 @@
 <main>
   <header>
     <div>
-      <h1>vid<span>snag</span></h1>
+      <h1>yoink<span>it</span></h1>
       <p class="tagline">Paste a link. Get the video in the best quality.</p>
     </div>
     <div class="platforms">
@@ -124,7 +124,7 @@
 const $ = (id) => document.getElementById(id);
 const LABEL = { youtube: "YouTube", instagram: "Instagram", twitter: "X", tiktok: "TikTok" };
 const PRESETS = [["best", "Best"], ["2160", "4K"], ["1440", "1440p"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["audio", "Audio (MP3)"]];
-let quality = localStorage.getItem("vidsnag.quality") || "best";
+let quality = localStorage.getItem("yoinkit.quality") || "best";
 let current = null;  // url that the preview belongs to
 let infoSeq = 0;
 
@@ -147,7 +147,7 @@ function renderQualities(maxHeight) {
     b.type = "button"; b.className = "q"; b.textContent = label;
     if (value === "best" && maxHeight) b.textContent = `Best (${maxHeight >= 2160 ? "4K" : maxHeight + "p"})`;
     b.setAttribute("aria-pressed", value === quality);
-    b.onclick = () => { quality = value; localStorage.setItem("vidsnag.quality", value); renderQualities(maxHeight); };
+    b.onclick = () => { quality = value; localStorage.setItem("yoinkit.quality", value); renderQualities(maxHeight); };
     box.append(b);
   }
 }

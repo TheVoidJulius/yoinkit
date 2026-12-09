@@ -45,7 +45,7 @@ class JobManager:
         self.cookies_from_browser = cookies_from_browser
         self.compatible = compatible
         self.on_change = on_change
-        self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vidsnag")
+        self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="yoinkit")
         self._jobs: dict[int, Job] = {}
         self._ids = itertools.count(1)
         self._lock = threading.Lock()

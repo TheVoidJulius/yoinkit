@@ -1,4 +1,4 @@
-"""Command-line entry point: `vidsnag`."""
+"""Command-line entry point: `yoinkit`."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _bar(p: core.Progress) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="vidsnag",
+        prog="yoinkit",
         description="Download videos from YouTube, Instagram, X/Twitter and TikTok in top quality. "
         "Run with no arguments to open the web UI.",
     )
@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--compatible", action="store_true",
                         help="prefer H.264/AAC so files play on any device (slightly larger)")
     parser.add_argument("-v", "--verbose", action="store_true", help="show yt-dlp output")
-    parser.add_argument("--version", action="version", version=f"vidsnag {__version__}")
+    parser.add_argument("--version", action="version", version=f"yoinkit {__version__}")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # old Windows consoles can't print ✓ or █
         if hasattr(stream, "reconfigure"):

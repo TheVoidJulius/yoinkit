@@ -5,8 +5,8 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from vidsnag.jobs import JobManager
-from vidsnag.web import make_handler
+from yoinkit.jobs import JobManager
+from yoinkit.web import make_handler
 
 
 @pytest.fixture()
@@ -33,7 +33,7 @@ def request(port, path, body=None, headers=None):
 
 def test_page_and_jobs(server):
     status, body = request(server, "/")
-    assert status == 200 and b"vidsnag" in body
+    assert status == 200 and b"yoinkit" in body
     status, body = request(server, "/api/jobs")
     assert status == 200 and json.loads(body)["jobs"] == []
 

@@ -1,6 +1,6 @@
 import pytest
 
-from vidsnag import core
+from yoinkit import core
 
 
 @pytest.mark.parametrize("url, platform", [

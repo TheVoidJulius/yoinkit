@@ -1,12 +1,12 @@
-# vidsnag
+# yoinkit
 
-**Paste a link, get the video in top quality.** YouTube, Instagram, X/Twitter and TikTok in one place.
+**Copy a link, yoink the video in top quality.** YouTube, Instagram, X/Twitter and TikTok in one place.
 
-vidsnag is a friendly front end for [yt-dlp](https://github.com/yt-dlp/yt-dlp), the engine that does the hard work of reading each site. You get three ways to use it:
+yoinkit is a friendly front end for [yt-dlp](https://github.com/yt-dlp/yt-dlp), the engine that does the hard work of reading each site. You get three ways to use it:
 
-- **Web UI**: run `vidsnag`, paste a link, see a preview, pick a quality, done.
-- **Clipboard mode**: run `vidsnag --watch` and every supported link you copy downloads by itself.
-- **Command line**: `vidsnag <link>` for scripts and quick grabs.
+- **Web UI**: run `yoinkit`, paste a link, see a preview, pick a quality, done.
+- **Clipboard mode**: run `yoinkit --watch` and every supported link you copy downloads by itself.
+- **Command line**: `yoinkit <link>` for scripts and quick grabs.
 
 ## Features
 
@@ -23,29 +23,29 @@ vidsnag is a friendly front end for [yt-dlp](https://github.com/yt-dlp/yt-dlp), 
 Requires Python 3.10 or newer.
 
 ```bash
-pip install git+https://github.com/TheVoidJulius/vidsnag
+pip install git+https://github.com/TheVoidJulius/yoinkit
 ```
 
 Or from a clone:
 
 ```bash
-git clone https://github.com/TheVoidJulius/vidsnag
-cd vidsnag
+git clone https://github.com/TheVoidJulius/yoinkit
+cd yoinkit
 pip install -e .
 ```
 
 ## Use it
 
 ```bash
-vidsnag                                   # opens the web UI in your browser
-vidsnag --watch                           # copy links anywhere, they download automatically
-vidsnag https://youtu.be/jNQXAC9IVRw      # download one link at the best quality
-vidsnag -q 720 <link> <link> ...          # several links, capped at 720p
-vidsnag -q audio <link>                   # MP3 only
-vidsnag -o D:/Videos <link>               # choose the folder
+yoinkit                                   # opens the web UI (or use the short command: yoink)
+yoinkit --watch                           # copy links anywhere, they download automatically
+yoinkit https://youtu.be/jNQXAC9IVRw      # download one link at the best quality
+yoinkit -q 720 <link> <link> ...          # several links, capped at 720p
+yoinkit -q audio <link>                   # MP3 only
+yoinkit -o D:/Videos <link>               # choose the folder
 ```
 
-Files are saved to `~/Downloads/vidsnag/<Site>/` unless you pass `-o`.
+Files are saved to `~/Downloads/yoinkit/<Site>/` unless you pass `-o`.
 
 | Option | What it does |
 | --- | --- |
@@ -62,25 +62,25 @@ Files are saved to `~/Downloads/vidsnag/<Site>/` unless you pass `-o`.
 - **Instagram** often blocks logged-out downloads. If you see "empty media response" or a login error, run with `--cookies-from-browser chrome` (or the browser where you are logged in). The same works for private, age-restricted or members-only videos on other sites.
 - **"Best" on YouTube is often AV1 video.** Modern players (VLC, browsers, Windows 11 Media Player) handle it. If something won't play the file, use `--compatible`.
 - **Photos and image carousels** are not downloaded, only videos.
-- **TikTok** is not reachable in some countries (for example India). vidsnag can't get around a network block.
+- **TikTok** is not reachable in some countries (for example India). yoinkit can't get around a network block.
 - Sites change all the time. If a site breaks, update yt-dlp first: `pip install -U yt-dlp`.
 
 ## Use it responsibly
 
-Only download content you own or have permission to save. Respect creators' rights and each platform's terms of service. vidsnag does not bypass DRM or paywalls.
+Only download content you own or have permission to save. Respect creators' rights and each platform's terms of service. yoinkit does not bypass DRM or paywalls.
 
 ## Development
 
 ```bash
 pip install -e ".[dev]"
 pytest
-python -m vidsnag --help
+python -m yoinkit --help
 ```
 
 The code is small and split by job:
 
 ```
-vidsnag/
+yoinkit/
   core.py       platform detection, quality presets, the yt-dlp call
   jobs.py       background download queue shared by the UI and clipboard mode
   cli.py        command-line entry point
@@ -93,4 +93,4 @@ Ideas and pull requests are welcome: more sites (yt-dlp already supports over a 
 
 ## License
 
-MIT. vidsnag builds on [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) and [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg).
+MIT. yoinkit builds on [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) and [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg).
