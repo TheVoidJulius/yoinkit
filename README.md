@@ -18,7 +18,17 @@ yoinkit is a friendly front end for [yt-dlp](https://github.com/yt-dlp/yt-dlp), 
 - Download queue with live progress, speed and an "Open folder" button
 - The web UI only listens on `127.0.0.1` and rejects requests from other websites
 
-## Install
+## Download for Windows (no Python needed)
+
+1. Get **`yoinkit.exe`** from the [latest release](https://github.com/TheVoidJulius/yoinkit/releases/latest).
+2. Double-click it. A small console window opens (that's the app running) and the page opens in your browser.
+3. Paste a link and download. Close the console window to quit.
+
+ffmpeg is built in, so nothing else is needed. You can also use the exe from a terminal with all the options below, e.g. `yoinkit.exe --watch`.
+
+> Windows may show "Windows protected your PC" because the exe isn't code-signed. Click **More info → Run anyway**. You can check the file against the `yoinkit.exe.sha256` checksum in the release, or build it yourself (see Development).
+
+## Install with Python
 
 Requires Python 3.10 or newer.
 
@@ -53,6 +63,7 @@ Files are saved to `~/Downloads/yoinkit/<Site>/` unless you pass `-o`.
 | `-o, --output` | Folder to save into |
 | `-w, --watch` | Clipboard mode |
 | `--ui` / `--port` | Open the web UI (default port 8765) |
+| `--no-browser` | Start the web UI without opening a browser tab |
 | `--cookies-from-browser` | Use your logged-in session from `chrome`, `firefox`, `edge`, `brave`, … |
 | `--compatible` | Prefer H.264/AAC over AV1/VP9 for maximum compatibility |
 | `-v, --verbose` | Show yt-dlp's own output |
@@ -77,6 +88,15 @@ pytest
 python -m yoinkit --help
 ```
 
+Build the Windows exe yourself:
+
+```bash
+pip install . pyinstaller
+pyinstaller packaging/yoinkit.spec     # creates dist/yoinkit.exe
+```
+
+Pushing a tag like `v0.2.0` builds the exe on GitHub Actions and attaches it to a release.
+
 The code is small and split by job:
 
 ```
@@ -89,7 +109,7 @@ yoinkit/
   static/       the single-page UI
 ```
 
-Ideas and pull requests are welcome: more sites (yt-dlp already supports over a thousand), a system-tray app, a browser extension button, or a packaged Windows `.exe`.
+Ideas and pull requests are welcome: more sites (yt-dlp already supports over a thousand), a system-tray app, a browser extension button, or a macOS app.
 
 ## License
 

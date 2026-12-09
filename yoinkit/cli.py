@@ -37,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="watch the clipboard and download every supported link you copy")
     parser.add_argument("--ui", action="store_true", help="open the web UI in your browser")
     parser.add_argument("--port", type=int, default=8765, help="web UI port (default: 8765)")
+    parser.add_argument("--no-browser", action="store_true", help="start the web UI without opening a browser tab")
     parser.add_argument("--cookies-from-browser", metavar="BROWSER", choices=BROWSERS,
                         help="use your logged-in browser session (needed for private or age-gated posts, "
                         "and often for Instagram)")
@@ -64,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.ui or not args.urls:
         from .web import serve
 
-        serve(args.port, **shared)
+        serve(args.port, open_browser=not args.no_browser, **shared)
         return 0
 
     failed = 0

@@ -101,10 +101,23 @@ def make_handler(manager: JobManager, port: int):
     return Handler
 
 
+class _Server(ThreadingHTTPServer):
+    # On Windows, SO_REUSEADDR lets a second process bind the same port and steal requests.
+    allow_reuse_address = sys.platform != "win32"
+    daemon_threads = True
+
+
 def serve(port: int = 8765, open_browser: bool = True, **manager_kwargs) -> None:
-    manager = JobManager(**manager_kwargs)
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(manager, port))
     url = f"http://127.0.0.1:{port}/"
+    manager = JobManager(**manager_kwargs)
+    try:
+        server = _Server(("127.0.0.1", port), make_handler(manager, port))
+    except OSError:
+        # Most likely yoinkit is already open (e.g. the .exe was double-clicked twice).
+        print(f"Port {port} is busy, so yoinkit is probably already running. Opening {url}")
+        if open_browser:
+            webbrowser.open(url)
+        return
     print(f"yoinkit is running at {url}  (Ctrl+C to stop)")
     print(f"Saving to {manager.output_dir}")
     if open_browser:
