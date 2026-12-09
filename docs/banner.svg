@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="glow" cx="18%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ff5a36" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ff5a36" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#f3ece4" fill-opacity="0.07"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="360" rx="24" fill="#141210"/>
+  <rect width="1200" height="360" rx="24" fill="url(#dots)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#glow)"/>
+
+  <!-- app icon -->
+  <g transform="translate(90 92)">
+    <rect width="132" height="132" rx="30" fill="#ff5a36"/>
+    <path d="M50 36 L50 96 L101 66 Z" fill="#141210"/>
+  </g>
+
+  <text x="258" y="178" font-size="96" font-weight="800" letter-spacing="-4" fill="#f3ece4">yoink<tspan fill="#ff5a36">it</tspan></text>
+  <text x="262" y="224" font-size="27" fill="#9a8f84">Copy a link. Yoink the video in top quality.</text>
+
+  <g font-size="17" font-weight="700" letter-spacing="1.5">
+    <g transform="translate(262 256)">
+      <rect width="124" height="38" rx="19" fill="none" stroke="#ff3b30" stroke-opacity="0.55"/>
+      <text x="62" y="25" text-anchor="middle" fill="#ff3b30">YOUTUBE</text>
+    </g>
+    <g transform="translate(398 256)">
+      <rect width="146" height="38" rx="19" fill="none" stroke="#e1306c" stroke-opacity="0.55"/>
+      <text x="73" y="25" text-anchor="middle" fill="#e1306c">INSTAGRAM</text>
+    </g>
+    <g transform="translate(556 256)">
+      <rect width="150" height="38" rx="19" fill="none" stroke="#8ab4f8" stroke-opacity="0.55"/>
+      <text x="75" y="25" text-anchor="middle" fill="#8ab4f8">X / TWITTER</text>
+    </g>
+    <g transform="translate(718 256)">
+      <rect width="104" height="38" rx="19" fill="none" stroke="#25f4ee" stroke-opacity="0.55"/>
+      <text x="52" y="25" text-anchor="middle" fill="#25f4ee">TIKTOK</text>
+    </g>
+  </g>
+
+  <!-- mini progress card -->
+  <g transform="translate(880 112)">
+    <rect width="236" height="136" rx="16" fill="#1d1a17" stroke="#2e2924"/>
+    <rect x="20" y="22" width="120" height="10" rx="5" fill="#f3ece4" fill-opacity="0.85"/>
+    <rect x="20" y="42" width="80" height="8" rx="4" fill="#9a8f84" fill-opacity="0.6"/>
+    <rect x="20" y="70" width="196" height="6" rx="3" fill="#2e2924"/>
+    <rect x="20" y="70" width="140" height="6" rx="3" fill="#ff5a36"/>
+    <text x="20" y="112" font-size="15" font-weight="600" fill="#7bd389">✓ 4K · merged to MP4</text>
+  </g>
+</svg>

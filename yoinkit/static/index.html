@@ -58,7 +58,7 @@
   .section-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0; }
   .section-head .links { display: flex; gap: 8px; }
   .section-head button { padding: 7px 12px; font-size: 13px; }
-  .jobs { display: grid; gap: 10px; }
+  .jobs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .empty { color: var(--mute); font-size: 14px; text-align: center; padding: 28px; border: 1px dashed var(--line); border-radius: var(--radius); }
   .job { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
   .job .top { display: flex; gap: 10px; align-items: center; }
@@ -247,8 +247,13 @@ function renderJobs(jobs) {
     const bar = document.createElement("div"); bar.className = "bar";
     const fill = document.createElement("i"); fill.style.width = `${j.percent}%`; bar.append(fill);
     el.append(top, bar);
-    const detail = j.status === "error" ? j.error : j.status === "finished" ? (j.files[0] || "") : "";
-    if (detail) { const d = document.createElement("div"); d.className = "detail"; d.textContent = detail; el.append(d); }
+    const file = j.files[0] || "";
+    const detail = j.status === "error" ? j.error : j.status === "finished" ? `Saved as ${file.split(/[\\/]/).pop()}` : "";
+    if (detail) {
+      const d = document.createElement("div"); d.className = "detail"; d.textContent = detail;
+      if (j.status === "finished") d.title = file;
+      el.append(d);
+    }
     return el;
   }));
 }
