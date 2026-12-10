@@ -96,8 +96,16 @@ jobs:
           path: out
           merge-multiple: true
       - name: Package the browser extension
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          python3 -c "import json; json.load(open('extension/manifest.json'))"
+          # The extension's version follows the release tag (v0.6.1 -> 0.6.1).
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open("extension/manifest.json"))
+          m["version"] = os.environ["TAG"].lstrip("v")
+          json.dump(m, open("extension/manifest.json", "w"), indent=2)
+          PY
           (cd extension && zip -qr ../out/yoinkit-browser-extension.zip .)
           (cd out && sha256sum yoinkit-browser-extension.zip > yoinkit-browser-extension.zip.sha256)
       - name: Publish
@@ -108,3 +116,48 @@ jobs:
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "yoinkit $TAG" --generate-notes
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/* --clobber
+
+  # Upload the extension to each store whose API secrets are set (see store/README.md).
+  # A store without secrets is skipped, so this job passes until you add them.
+  stores:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+      CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+      CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+      CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Get the packaged extension
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p yoinkit-browser-extension.zip
+          mkdir ext && cd ext && unzip -q ../yoinkit-browser-extension.zip
+      - name: Firefox Add-ons
+        if: env.AMO_JWT_ISSUER != ''
+        working-directory: ext
+        run: npx --yes web-ext@8 sign --channel listed --approval-timeout 0 --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+      - name: Microsoft Edge Add-ons
+        if: env.EDGE_API_KEY != ''
+        run: |
+          base="https://api.addons.microsoftedge.microsoft.com/v1/products/$EDGE_PRODUCT_ID/submissions"
+          auth=(-H "Authorization: ApiKey $EDGE_API_KEY" -H "X-ClientID: $EDGE_CLIENT_ID")
+          curl -sSf "${auth[@]}" -H "Content-Type: application/zip" -X POST \
+            -T yoinkit-browser-extension.zip "$base/draft/package" -D - -o /dev/null
+          sleep 60  # Edge validates the package before it can be published
+          curl -sSf "${auth[@]}" -X POST "$base" -d '{"notes":"Release '"$TAG"'"}' -D - -o /dev/null
+      - name: Chrome Web Store
+        if: env.CHROME_REFRESH_TOKEN != ''
+        run: |
+          npx --yes chrome-webstore-upload-cli@3 upload --source yoinkit-browser-extension.zip --auto-publish \
+            --extension-id "$CHROME_EXTENSION_ID" --client-id "$CHROME_CLIENT_ID" \
+            --client-secret "$CHROME_CLIENT_SECRET" --refresh-token "$CHROME_REFRESH_TOKEN"
