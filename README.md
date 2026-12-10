@@ -41,6 +41,7 @@
 | --- | --- |
 | 🎯 **Four sites, one box** | YouTube videos and Shorts, Instagram reels and video posts, X/Twitter videos, TikToks. Paste any of them in the same place. |
 | 🏆 **Actually the best quality** | Sites serve high-res video and audio as separate streams. yoinkit grabs the best of each and merges them into one MP4, up to 4K/60fps. |
+| 🎞 **Lives in your tray** | yoinkit sits in the system tray (menu bar on Mac) while it runs. Click it to open the app, and get a notification when a download finishes. |
 | 📋 **Copy = download** | Clipboard mode watches what you copy. Copy a link in any app and it's already downloading. |
 | 👀 **See it before you save it** | A preview shows the thumbnail, title, length and the highest resolution available. |
 | 🖼 **Photos and carousels** | Instagram photo posts and carousels, X/Twitter photo posts, TikTok photo slideshows. Every image is saved at full size, and videos inside a carousel are saved too. |
@@ -65,8 +66,8 @@ Downloads sit on a contact sheet. While a file downloads, its frame shows as a f
 ### Windows
 
 1. Download **[yoinkit-windows-x64.exe](https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-windows-x64.exe)**.
-2. Double-click it. A small console window opens (that's yoinkit running) and the app opens in your browser.
-3. Paste a link, hit **Download**. Click **Quit yoinkit** at the bottom of the page (or close the console) when you're done.
+2. Double-click it. The app opens in your browser and the yoinkit icon (a film frame) appears in the system tray, next to the clock. Look under the **^** arrow if it's hidden.
+3. Paste a link and hit **Yoink it**. Closing the browser tab doesn't stop yoinkit: click the tray icon to open it again, and right-click it → **Quit yoinkit** when you're done.
 
 > **"Windows protected your PC"?** The exe isn't code-signed yet, so SmartScreen doesn't know it. Click **More info → Run anyway**.
 
@@ -74,7 +75,7 @@ Downloads sit on a contact sheet. While a file downloads, its frame shows as a f
 
 1. Download the `.dmg` for your Mac: **[Apple Silicon (M1–M4)](https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-macos-apple-silicon.dmg)** or **[Intel](https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-macos-intel.dmg)**. Not sure? Apple menu → About This Mac → "Chip".
 2. Open it and drag **yoinkit** into **Applications**.
-3. Open yoinkit. It opens in your browser. There's no window or Dock menu, so use **Quit yoinkit** at the bottom of the page to stop it.
+3. Open yoinkit. It opens in your browser and puts its icon in the menu bar at the top of the screen (there's no Dock icon). Use that icon to open the app again or quit it.
 
 > **"yoinkit can't be opened because Apple cannot verify it"?** The app isn't notarized yet. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run this once in Terminal:
 > ```bash
@@ -89,7 +90,7 @@ tar -xzf yoinkit-linux-x64.tar.gz
 ./yoinkit            # opens the app in your browser
 ```
 
-Move `yoinkit` somewhere on your `PATH` (like `~/.local/bin`) to run it from anywhere. Built on Ubuntu 22.04, so it runs on most distros from 2022 onward.
+Move `yoinkit` somewhere on your `PATH` (like `~/.local/bin`) to run it from anywhere. Built on Ubuntu 22.04, so it runs on most distros from 2022 onward. The tray icon needs a desktop with a system tray (on GNOME, the AppIndicator extension); without one, stop yoinkit with **Quit yoinkit** on the page or Ctrl+C.
 
 ### With Python (any OS)
 
@@ -143,6 +144,7 @@ Files go to `Downloads/yoinkit/<Site>/` unless you pick another folder.
 | `--ui` | Open the app (the default when no links are given) |
 | `--port` | Port for the app (default `8765`) |
 | `--no-browser` | Start the app without opening a browser tab |
+| `--no-tray` | Don't show the tray / menu bar icon; stop with Ctrl+C instead |
 | `--cookies-from-browser` | Use your logged-in session from `chrome`, `firefox`, `edge`, `brave`, `opera`, `vivaldi`, `chromium` or `safari` |
 | `--compatible` | Prefer H.264/AAC over AV1/VP9 |
 | `-v, --verbose` | Show yt-dlp's own output |
@@ -245,7 +247,7 @@ Refresh the screenshots with `python docs/screenshots.py` while `yoinkit --no-br
 - [x] Photos and image carousels
 - [x] Playlists and channels (YouTube), profiles (TikTok)
 - [ ] Whole Instagram and X profiles (both sites hide them from logged-out apps)
-- [ ] System tray / menu bar icon
+- [x] System tray / menu bar icon
 - [ ] Browser extension button ("yoink this page")
 - [ ] Signed Windows exe and notarized Mac app
 - [ ] More sites (yt-dlp already supports over a thousand)
