@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>yoinkit</title>
+<style>
+  :root {
+    --table: #eef2f3; --ink: #1f2a30; --mute: #5f6e76; --hair: #cfd8dc;
+    --film: #3b2a1e; --film-deep: #2b1e15; --edge: #e8a23b; --marker: #d3242b; --ok: #2e7d4f;
+    --face: "Bahnschrift", "DIN Alternate", "Avenir Next", "Roboto", system-ui, sans-serif;
+    --narrow: "Bahnschrift Condensed", "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", var(--face);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 340px; background: var(--table); color: var(--ink); font: 14px/1.4 var(--face); }
+  main { padding: 14px 16px 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; }
+  .word { font: 700 28px/1 var(--narrow); letter-spacing: -0.03em; margin: 0; }
+  header a { color: var(--mute); font-size: 13px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--marker); outline-offset: 2px; }
+
+  .shot { margin-top: 12px; padding: 14px 6px 20px; border-radius: 3px; position: relative;
+          background: radial-gradient(circle, var(--table) 0 2.2px, transparent 2.6px) 0 3px / 10px 8px repeat-x, var(--film); }
+  .pic { aspect-ratio: 16 / 9; background: var(--film-deep); display: grid; place-items: center; overflow: hidden; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pic span { font: 700 18px var(--narrow); letter-spacing: .1em; color: color-mix(in srgb, var(--edge) 55%, transparent); }
+  .edge { position: absolute; left: 8px; right: 8px; bottom: 5px; font: 600 10px/1 var(--narrow); letter-spacing: .14em;
+          color: var(--edge); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h1 { font: 600 16px/1.25 var(--face); margin: 10px 0 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub { color: var(--mute); margin: 0; }
+
+  .set { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; margin-top: 10px; }
+  .set > span { color: var(--mute); font-size: 13px; margin-right: 4px; }
+  .opt { position: relative; background: none; border: 0; padding: 5px 7px; font-weight: 600; color: var(--mute); }
+  .opt:hover, .opt[aria-pressed=true] { color: var(--ink); }
+  .opt svg { position: absolute; inset: -3px -4px; width: calc(100% + 8px); height: calc(100% + 6px); overflow: visible; pointer-events: none; }
+  .opt svg path { fill: none; stroke: var(--marker); stroke-width: 2.2; stroke-linecap: round; }
+
+  .yoink { margin-top: 14px; width: 100%; background: var(--marker); color: #fff; border: 0; border-radius: 4px;
+           padding: 11px; font: 700 17px/1 var(--narrow); letter-spacing: .02em; }
+  .yoink:hover { background: #b81d23; }
+  .yoink:disabled { background: #c3cdd1; cursor: default; }
+  .note { margin: 12px 0 0; }
+  .note.bad { color: var(--marker); }
+  .note.ok { color: var(--ok); font-weight: 600; }
+  .note a { color: inherit; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="word">yoinkit</p>
+    <a href="http://127.0.0.1:8765/" target="_blank" id="open">Open app</a>
+  </header>
+
+  <div id="card" hidden>
+    <div class="shot"><div class="pic" id="pic"></div><span class="edge" id="edge"></span></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div id="choices"></div>
+    <button class="yoink" id="go">Yoink it</button>
+  </div>
+  <p class="note" id="note" role="status">Looking at this page</p>
+</main>
+<script src="shared.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

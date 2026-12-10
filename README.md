@@ -42,6 +42,7 @@
 | 🎯 **Four sites, one box** | YouTube videos and Shorts, Instagram reels and video posts, X/Twitter videos, TikToks. Paste any of them in the same place. |
 | 🏆 **Actually the best quality** | Sites serve high-res video and audio as separate streams. yoinkit grabs the best of each and merges them into one MP4, up to 4K/60fps. |
 | 🎞 **Lives in your tray** | yoinkit sits in the system tray (menu bar on Mac) while it runs. Click it to open the app, and get a notification when a download finishes. |
+| 🧩 **Browser button** | A Chrome, Edge and Firefox extension: click it on any video, post, playlist or channel page, or right-click a link and pick **Yoink this link**. |
 | 📋 **Copy = download** | Clipboard mode watches what you copy. Copy a link in any app and it's already downloading. |
 | 👀 **See it before you save it** | A preview shows the thumbnail, title, length and the highest resolution available. |
 | 🖼 **Photos and carousels** | Instagram photo posts and carousels, X/Twitter photo posts, TikTok photo slideshows. Every image is saved at full size, and videos inside a carousel are saved too. |
@@ -104,6 +105,13 @@ Requires Python 3.10+.
 ## 🧰 Three ways to use it
 
 **1. The app.** Run `yoinkit` with no arguments (or double-click it). Paste a link, or press <kbd>Ctrl</kbd>+<kbd>V</kbd> anywhere on the page.
+
+**Browser button.** Download `yoinkit-browser-extension.zip` from the [latest release](https://github.com/TheVoidJulius/yoinkit/releases/latest) and unzip it, then:
+
+- **Chrome / Edge / Brave:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and pick `manifest.json`. (Firefox removes temporary add-ons when it closes; a signed version is on the wishlist.)
+
+With the yoinkit app running, click the film-frame button on a YouTube, Instagram, X or TikTok page to see what's there and yoink it, or right-click any link to those sites → **Yoink this link** (uses the quality you picked last). The extension only talks to the yoinkit app on your own computer (`127.0.0.1`), and can only look up links and start downloads there.
 
 **2. Clipboard mode.** Copy links from anywhere and they download in the background:
 
@@ -248,7 +256,8 @@ Refresh the screenshots with `python docs/screenshots.py` while `yoinkit --no-br
 - [x] Playlists and channels (YouTube), profiles (TikTok)
 - [ ] Whole Instagram and X profiles (both sites hide them from logged-out apps)
 - [x] System tray / menu bar icon
-- [ ] Browser extension button ("yoink this page")
+- [x] Browser extension button ("yoink this page")
+- [ ] Extension on the Chrome Web Store and Firefox Add-ons
 - [ ] Signed Windows exe and notarized Mac app
 - [ ] More sites (yt-dlp already supports over a thousand)
 

@@ -35,6 +35,10 @@ def _https(value) -> str | None:
     return value if isinstance(value, str) and value.startswith("https://") and len(value) < 2048 else None
 
 
+EXTENSION_ORIGINS = ("chrome-extension://", "moz-extension://", "safari-web-extension://")
+EXTENSION_PATHS = {"/api/info", "/api/download", "/api/jobs"}
+
+
 def make_handler(manager: JobManager, port: int, on_quit=None):
     page = resources.files("yoinkit").joinpath("static/index.html").read_bytes()
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
@@ -50,18 +54,38 @@ def make_handler(manager: JobManager, port: int, on_quit=None):
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            if self._from_extension():
+                self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
+                self.send_header("Vary", "Origin")
             self.end_headers()
             self.wfile.write(body)
 
         def _json(self, code: int, data) -> None:
             self._send(code, json.dumps(data).encode())
 
+        def _from_extension(self) -> bool:
+            return (self.headers.get("Origin") or "").startswith(EXTENSION_ORIGINS)
+
         def _trusted(self) -> bool:
             # Blocks DNS-rebinding and cross-site requests from other web pages.
             if self.headers.get("Host") not in allowed_hosts:
                 return False
             origin = self.headers.get("Origin")
-            return origin is None or origin.split("://", 1)[-1] in allowed_hosts
+            if origin is None or origin.split("://", 1)[-1] in allowed_hosts:
+                return True
+            # The yoinkit browser extension may look up links and start downloads, nothing else.
+            return self._from_extension() and self.path in EXTENSION_PATHS
+
+        def do_OPTIONS(self) -> None:  # CORS preflight from the extension
+            if not self._trusted() or not self._from_extension():
+                return self._json(403, {"error": "forbidden"})
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
+            self.send_header("Access-Control-Allow-Methods", "GET, POST")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+            self.end_headers()
 
         def _body(self) -> dict:
             length = int(self.headers.get("Content-Length") or 0)

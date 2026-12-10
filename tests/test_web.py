@@ -48,3 +48,24 @@ def test_blocks_other_sites(server):
     assert status == 403
     status, _ = request(server, "/api/open", {}, headers={"Origin": "https://evil.example"})
     assert status == 403
+
+
+def test_extension_can_download_but_not_quit(server):
+    ext = {"Origin": "chrome-extension://abcdefghijklmnop"}
+    status, _ = request(server, "/api/jobs", headers=ext)
+    assert status == 200
+    status, body = request(server, "/api/info", {"url": "not a link"}, headers=ext)
+    assert status == 400 and b"Paste" in body  # reached the handler
+    for path in ("/api/quit", "/api/open", "/api/clear", "/api/skip"):
+        status, _ = request(server, path, {}, headers=ext)
+        assert status == 403, path
+    status, _ = request(server, "/api/download", {"url": "x"}, headers={"Origin": "https://www.youtube.com"})
+    assert status == 403
+
+
+def test_extension_cors_preflight(server):
+    req = urllib.request.Request(f"http://127.0.0.1:{server}/api/download", method="OPTIONS",
+                                 headers={"Origin": "moz-extension://1234", "Access-Control-Request-Method": "POST"})
+    with urllib.request.urlopen(req) as r:
+        assert r.status == 204
+        assert r.headers["Access-Control-Allow-Origin"] == "moz-extension://1234"
