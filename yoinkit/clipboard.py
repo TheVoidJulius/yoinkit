@@ -31,7 +31,10 @@ def _print_change(job: Job) -> None:
     if job.status == "queued":
         print(f"  + [{label}] queued  {job.url}")
     elif job.status == "finished":
-        print(f"  ✓ [{label}] saved   {job.files[0] if job.files else name}")
+        if len(job.files) > 1:
+            print(f"  ✓ [{label}] saved   {len(job.files)} files from {name}")
+        else:
+            print(f"  ✓ [{label}] saved   {job.files[0] if job.files else name}")
     elif job.status == "error":
         print(f"  ✗ [{label}] failed  {name}\n      {job.error}")
 

@@ -50,6 +50,7 @@
   .qualities { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .q { padding: 9px 14px; font-size: 14px; }
   .q[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .qualities .note { margin: 0; color: var(--mute); font-size: 14px; }
   .actions { display: flex; gap: 10px; margin-top: 16px; }
   .actions .primary { padding: 13px 22px; font-size: 15px; }
   .msg { color: var(--bad); font-size: 14px; margin-top: 12px; min-height: 1em; }
@@ -88,7 +89,7 @@
   <header>
     <div>
       <h1>yoink<span>it</span></h1>
-      <p class="tagline">Paste a link. Get the video in the best quality.</p>
+      <p class="tagline">Paste a link. Get the video or photos in the best quality.</p>
     </div>
     <div class="platforms">
       <span class="pill youtube">YouTube</span><span class="pill instagram">Insta</span>
@@ -98,7 +99,7 @@
 
   <section class="card">
     <form class="input-row" id="form">
-      <input type="url" id="url" placeholder="https://… paste a YouTube, Instagram, X or TikTok link" autocomplete="off" autofocus>
+      <input type="url" id="url" placeholder="https://… paste a YouTube, Instagram, X or TikTok link (videos or photos)" autocomplete="off" autofocus>
       <button type="button" id="paste" title="Paste from clipboard">Paste</button>
     </form>
     <div class="preview" id="preview">
@@ -142,9 +143,22 @@ function supported(text) {
   } catch { return null; }
 }
 
-function renderQualities(maxHeight) {
+function plural(n, word) { return `${n} ${word}${n === 1 ? "" : "s"}`; }
+
+function mediaCount(info) {
+  if (!info.photos) return info.videos > 1 ? plural(info.videos, "video") : "";
+  return [plural(info.photos, "photo"), info.videos ? plural(info.videos, "video") : ""].filter(Boolean).join(" + ");
+}
+
+function renderQualities(maxHeight, photosOnly) {
   const box = $("qualities");
   box.replaceChildren();
+  if (photosOnly) {
+    const note = document.createElement("p"); note.className = "note";
+    note.textContent = "Photos are saved at full resolution.";
+    box.append(note);
+    return;
+  }
   for (const [value, label] of PRESETS) {
     if (maxHeight && /^\d+$/.test(value) && +value > maxHeight) continue;
     const b = document.createElement("button");
@@ -188,8 +202,8 @@ async function onUrlChange() {
     if (info.thumbnail) $("thumb").src = info.thumbnail;
     $("ptitle").textContent = info.title;
     $("psub").textContent = [LABEL[info.platform], info.uploader, fmtDuration(info.duration),
-      info.max_height ? `up to ${info.max_height}p` : "", info.count > 1 ? `${info.count} items` : ""].filter(Boolean).join(" · ");
-    renderQualities(info.max_height);
+      info.max_height ? `up to ${info.max_height}p` : "", mediaCount(info)].filter(Boolean).join(" · ");
+    renderQualities(info.max_height, info.videos === 0);
   } catch (e) {
     if (seq !== infoSeq) return;
     $("ptitle").textContent = "Couldn't preview this link — you can still try downloading.";
@@ -248,7 +262,8 @@ function renderJobs(jobs) {
     const fill = document.createElement("i"); fill.style.width = `${j.percent}%`; bar.append(fill);
     el.append(top, bar);
     const file = j.files[0] || "";
-    const detail = j.status === "error" ? j.error : j.status === "finished" ? `Saved as ${file.split(/[\\/]/).pop()}` : "";
+    const saved = j.files.length > 1 ? `Saved ${j.files.length} files` : `Saved as ${file.split(/[\\/]/).pop()}`;
+    const detail = j.status === "error" ? j.error : j.status === "finished" ? saved : "";
     if (detail) {
       const d = document.createElement("div"); d.className = "detail"; d.textContent = detail;
       if (j.status === "finished") d.title = file;

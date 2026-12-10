@@ -13,7 +13,7 @@ dependencies = [
     "yt-dlp>=2025.1.1",
     "imageio-ffmpeg>=0.5",
 ]
-keywords = ["video", "downloader", "youtube", "instagram", "twitter", "tiktok", "yt-dlp"]
+keywords = ["video", "downloader", "youtube", "instagram", "twitter", "tiktok", "yt-dlp", "photos", "carousel"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Environment :: Console",

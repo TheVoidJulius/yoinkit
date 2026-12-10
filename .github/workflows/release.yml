@@ -57,6 +57,10 @@ jobs:
           # The bundled ffmpeg must work with no ffmpeg on PATH: merge a real download.
           env PATH="/usr/bin:/bin" "$BIN" -q 480 -o dl "https://twitter.com/BrooklynNets/status/1349794411333394432"
           find dl -name "*.mp4" | grep -q . || { echo "download failed"; exit 1; }
+          # Photos: an X post with 7 images must give 7 full-size files.
+          env PATH="/usr/bin:/bin" "$BIN" -o pics "https://x.com/NASA/status/2130037478379663637"
+          n=$(find pics -name "*.jpg" | wc -l); echo "photos: $n"
+          [ "$n" -eq 7 ] || { echo "photo download failed"; exit 1; }
 
       - name: Package
         shell: bash

@@ -11,6 +11,8 @@ from urllib.parse import urlparse
 
 import yt_dlp
 
+from . import photos
+
 # Hosts per platform. A URL matches when its host is one of these or a subdomain of one.
 PLATFORMS: dict[str, tuple[str, ...]] = {
     "youtube": ("youtube.com", "youtu.be", "youtube-nocookie.com"),
@@ -183,25 +185,74 @@ def _postprocess_hook(cb: Callable[[Progress], None]):
     return hook
 
 
+PHOTO_SITES = ("instagram", "twitter", "tiktok")
+_SITE_FOLDER = {"instagram": "Instagram", "twitter": "Twitter", "tiktok": "TikTok"}
+
+
+def _summary(title, uploader, thumbnail, *, duration=None, max_height=None, photos=0, videos=1) -> dict:
+    return {
+        "title": title, "uploader": uploader, "thumbnail": thumbnail, "duration": duration,
+        "max_height": max_height, "photos": photos, "videos": videos, "count": photos + videos,
+    }
+
+
 def fetch_info(url: str, cookies_from_browser: str | None = None) -> dict:
-    """Metadata only (title, thumbnail, duration, uploader) without downloading."""
-    opts = {"logger": _QuietLogger(), "noplaylist": True, "skip_download": True}
+    """Metadata only (title, thumbnail, length, best height, photo/video counts) without downloading."""
+    opts = {"logger": _QuietLogger(), "noplaylist": True, "skip_download": True, "ignore_no_formats_error": True}
     if cookies_from_browser:
         opts["cookiesfrombrowser"] = (cookies_from_browser,)
+    platform = detect_platform(url)
     with yt_dlp.YoutubeDL(opts) as ydl:
+        if platform == "tiktok":
+            url = photos.tiktok_resolve(ydl, url)
+            if photos.is_tiktok_photo(url):
+                post = photos.tiktok_post(ydl, url)
+                return _summary(post.title, None, post.thumbnail, photos=len(post.photos), videos=0)
+        if platform == "twitter":
+            post = _try(photos.twitter_post, ydl, url)
+            if post and post.photos and not post.videos:
+                return _summary(post.title, None, post.thumbnail, photos=len(post.photos), videos=0)
         info = ydl.extract_info(url, download=False)
-    if info.get("_type") == "playlist" and info.get("entries"):
-        first = next((e for e in info["entries"] if e), {})
-        info = {**first, "title": info.get("title") or first.get("title"), "count": len(info["entries"])}
-    heights = sorted({f.get("height") for f in info.get("formats") or [] if f.get("height")})
-    return {
-        "title": info.get("title") or info.get("description") or url,
-        "uploader": info.get("uploader") or info.get("channel"),
-        "thumbnail": info.get("thumbnail"),
-        "duration": info.get("duration"),
-        "max_height": heights[-1] if heights else None,
-        "count": info.get("count", 1),
-    }
+
+    if platform == "instagram":
+        post = photos.instagram_post(info)
+        if post.photos:
+            return _summary(post.title, info.get("channel"), post.thumbnail,
+                            photos=len(post.photos), videos=post.videos)
+
+    entries = [e for e in (info.get("entries") or []) if e] if info.get("_type") == "playlist" else [info]
+    first = entries[0] if entries else info
+    heights = sorted({f.get("height") for e in entries for f in e.get("formats") or [] if f.get("height")})
+    n_photos = len(post.photos) if platform == "twitter" and post else 0
+    return _summary(
+        info.get("title") or first.get("title") or url,
+        first.get("uploader") or first.get("channel"),
+        first.get("thumbnail") or info.get("thumbnail"),
+        duration=first.get("duration"),
+        max_height=heights[-1] if heights else None,
+        photos=n_photos,
+        videos=max(len(entries), 1),
+    )
+
+
+def _try(fn, *args):
+    try:
+        return fn(*args)
+    except Exception:
+        return None
+
+
+def _video_files(info: dict | None) -> list[str]:
+    if not info:
+        return []
+    entries = info.get("entries") if info.get("_type") == "playlist" else [info]
+    return [
+        rd["filepath"]
+        for e in entries or []
+        if e
+        for rd in e.get("requested_downloads") or []
+        if rd.get("filepath")
+    ]
 
 
 def download(
@@ -213,18 +264,75 @@ def download(
     on_progress: Callable[[Progress], None] | None = None,
     verbose: bool = False,
 ) -> Result:
-    """Download one URL. Raises yt_dlp.utils.DownloadError on failure."""
+    """Download everything in one post: videos at the chosen quality, plus any photos.
+
+    Raises yt_dlp.utils.DownloadError (or another exception) on failure.
+    """
+    platform = detect_platform(url)
     opts = build_options(quality, output_dir, cookies_from_browser, compatible, on_progress, verbose)
+    folder = Path(output_dir).expanduser() / _SITE_FOLDER.get(platform or "", "Other")
+    files: list[str] = []
+    title = url
+
+    def photo_progress(post):
+        def step(i: int, total: int) -> None:
+            if on_progress:
+                on_progress(Progress("downloading", 100.0 * i / total, title=post.title))
+        return step
+
+    def save_photos(ydl, post) -> None:
+        if on_progress:
+            on_progress(Progress("downloading", 0.0, title=post.title))
+        files.extend(photos.save(ydl, post, folder, referer=url, on_step=photo_progress(post)))
+
     with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-    entries = info.get("entries") if info.get("_type") == "playlist" else [info]
-    files = [
-        rd["filepath"]
-        for e in entries or []
-        if e
-        for rd in e.get("requested_downloads") or []
-        if rd.get("filepath")
-    ]
+        if quality == "audio" or platform not in PHOTO_SITES:
+            info = ydl.extract_info(url, download=True)
+            files, title = _video_files(info), info.get("title") or url
+
+        elif platform == "tiktok":
+            url = photos.tiktok_resolve(ydl, url)
+            if photos.is_tiktok_photo(url):
+                post = photos.tiktok_post(ydl, url)
+                if not post.photos:
+                    raise RuntimeError("This TikTok photo post has no images that can be downloaded.")
+                save_photos(ydl, post)
+                title = post.title
+            else:
+                info = ydl.extract_info(url, download=True)
+                files, title = _video_files(info), info.get("title") or url
+
+        elif platform == "twitter":
+            post = _try(photos.twitter_post, ydl, url)
+            if post and post.photos:
+                save_photos(ydl, post)
+                title = post.title
+            # Photo-only posts skip yt-dlp: it would follow a link in the text instead.
+            if not post or post.videos or not post.photos:
+                info = ydl.extract_info(url, download=True)
+                files += _video_files(info)
+                title = (post.title if post and post.photos else None) or info.get("title") or url
+
+        else:  # instagram
+            try:
+                info = ydl.extract_info(url, download=True)  # pure video posts: one request, as before
+                files, title = _video_files(info), info.get("title") or url
+            except yt_dlp.utils.DownloadError as exc:
+                if "no video" not in str(exc).lower():
+                    raise
+                # The post has photos (maybe mixed with videos): read it again without failing on them.
+                ydl.params["ignore_no_formats_error"] = True
+                info = ydl.extract_info(url, download=False)
+                post = photos.instagram_post(info)
+                save_photos(ydl, post)
+                title = post.title
+                entries = info.get("entries") if info.get("_type") == "playlist" else [info]
+                for entry in entries or []:
+                    if entry and entry.get("formats"):
+                        files += _video_files(ydl.process_ie_result(entry, download=True))
+
+    if not files:
+        raise RuntimeError("Nothing was downloaded. The post may be private, removed, or have no media.")
     if on_progress:
-        on_progress(Progress("finished", 100.0, filename=files[0] if files else None))
-    return Result(url, detect_platform(url), info.get("title") or url, files)
+        on_progress(Progress("finished", 100.0, filename=files[0], title=title))
+    return Result(url, platform, title, files)

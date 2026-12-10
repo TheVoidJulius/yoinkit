@@ -13,6 +13,7 @@
 <p align="center">
   <b>One app for YouTube, Instagram, X/Twitter and TikTok.</b><br>
   Paste a link (or just copy it) and get the video in the highest quality there is, up to 4K, as a clean MP4.<br>
+  Photo posts and carousels too: every image at full resolution.<br>
   No ads, no accounts, no sketchy websites. It runs on your own computer.
 </p>
 
@@ -42,6 +43,7 @@
 | 🏆 **Actually the best quality** | Sites serve high-res video and audio as separate streams. yoinkit grabs the best of each and merges them into one MP4, up to 4K/60fps. |
 | 📋 **Copy = download** | Clipboard mode watches what you copy. Copy a link in any app and it's already downloading. |
 | 👀 **See it before you save it** | A preview shows the thumbnail, title, length and the highest resolution available. |
+| 🖼 **Photos and carousels** | Instagram photo posts and carousels, X/Twitter photo posts, TikTok photo slideshows. Every image is saved at full size, and videos inside a carousel are saved too. |
 | 🎚 **Pick your size** | Best, 4K, 1440p, 1080p, 720p, 480p, or **MP3 audio only**. |
 | 📱 **Plays everywhere** | Turn on *compatible* mode for H.264/AAC files that open on old TVs, phones and WhatsApp. |
 | 📦 **Nothing to install** | One download per OS. ffmpeg is built in. No Python needed. |
@@ -167,7 +169,7 @@ Sites change constantly. yoinkit uses <a href="https://github.com/yt-dlp/yt-dlp"
 <details>
 <summary><b>Does it download photos or carousels?</b></summary>
 
-Not yet, only videos. It's on the wishlist below.
+Yes. Paste the post link like any other. yoinkit saves every image at the biggest size the site has (Instagram up to 1440 px, X at the original upload size), numbered `01`, `02`… in the order of the post. If a carousel mixes photos and videos, you get both. The quality buttons only affect videos; picking **Audio (MP3)** skips photos.
 </details>
 
 <details>
@@ -189,6 +191,7 @@ flowchart LR
 ```
 yoinkit/
   core.py       site detection, quality presets, the yt-dlp call
+  photos.py     photo posts and carousels (Instagram, X, TikTok)
   jobs.py       background download queue shared by the app and clipboard mode
   cli.py        command-line entry point
   clipboard.py  clipboard watcher
@@ -220,7 +223,7 @@ Refresh the screenshots with `python docs/screenshots.py` while `yoinkit --no-br
 
 ## 🗺 Wishlist
 
-- [ ] Photos and image carousels
+- [x] Photos and image carousels
 - [ ] Playlists and whole profiles
 - [ ] System tray / menu bar icon
 - [ ] Browser extension button ("yoink this page")
