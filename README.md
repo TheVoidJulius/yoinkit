@@ -257,7 +257,7 @@ Refresh the screenshots with `python docs/screenshots.py` while `yoinkit --no-br
 - [ ] Whole Instagram and X profiles (both sites hide them from logged-out apps)
 - [x] System tray / menu bar icon
 - [x] Browser extension button ("yoink this page")
-- [ ] Extension on Firefox Add-ons, Edge Add-ons and the Chrome Web Store (everything is ready in [store/](store/); waiting on developer accounts)
+- [ ] Extension on Firefox Add-ons and Edge Add-ons (everything is ready in [store/](store/)). Not planned for the Chrome Web Store; Chrome and Brave users load it by hand.
 - [ ] Signed Windows exe and notarized Mac app
 - [ ] More sites (yt-dlp already supports over a thousand)
 

@@ -30,6 +30,8 @@ Once a store has the add-on, the release workflow can publish new versions there
 
 ## Chrome Web Store
 
+_Skipped for now (US$5 fee, and a real chance of rejection). Kept here in case that changes._
+
 1. Sign in at <https://chrome.google.com/webstore/devconsole>, pay the one-time US$5 registration fee and verify your email.
 2. **New item** → upload the zip.
 3. **Store listing:** text, category **Tools**, the screenshots and `promo-tile-440x280.png`.
