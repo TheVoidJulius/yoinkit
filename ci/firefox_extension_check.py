@@ -72,8 +72,8 @@ def main(xpi: str) -> None:
         # The right-click handler, run inside the extension.
         open_page(d, f"moz-extension://{UUID}/_generated_background_page.html")
         time.sleep(1)
-        res = d.execute_async_script("""const done = arguments[0];
-          onMenuClick({menuItemId: 'yoink-link', linkUrl: arguments[1]}, {id: undefined})
+        res = d.execute_async_script("""const done = arguments[arguments.length - 1];
+          onMenuClick({menuItemId: 'yoink-link', linkUrl: arguments[0]}, {id: undefined})
             .then(() => done('ok')).catch((e) => done('error ' + e));""", PHOTOS)
         assert res == "ok", res
 
