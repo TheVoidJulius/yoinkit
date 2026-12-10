@@ -47,9 +47,10 @@ def wait_note(d):
 def main(xpi: str) -> None:
     o = webdriver.FirefoxOptions()
     o.add_argument("-headless")
-    o.add_argument("-remote-allow-system-access")  # lets the test open extension pages
     o.set_preference("extensions.webextensions.uuids", json.dumps({"yoinkit@thevoidjulius.github.io": UUID}))
-    d = webdriver.Firefox(options=o)
+    # geckodriver's --allow-system-access lets the test open extension pages (see open_page).
+    service = webdriver.FirefoxService(service_args=["--allow-system-access"])
+    d = webdriver.Firefox(options=o, service=service)
     try:
         print("Firefox", d.capabilities.get("browserVersion"))
         d.install_addon(xpi, temporary=True)
