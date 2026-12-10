@@ -28,11 +28,14 @@ def main(argv: list[str] | None = None) -> int:
         description="Download videos from YouTube, Instagram, X/Twitter and TikTok in top quality. "
         "Run with no arguments to open the web UI.",
     )
-    parser.add_argument("urls", nargs="*", help="one or more video links")
+    parser.add_argument("urls", nargs="*", help="video, photo, playlist or channel links")
     parser.add_argument("-q", "--quality", default="best", choices=core.QUALITIES,
                         help="max resolution, or 'audio' for an MP3 (default: best)")
     parser.add_argument("-o", "--output", default=str(core.DEFAULT_OUTPUT),
                         help="folder to save into (default: %(default)s)")
+    parser.add_argument("-n", "--limit", type=int, metavar="N",
+                        help="for playlists, channels and profiles: only the newest N items (default: all; "
+                        "25 in clipboard mode)")
     parser.add_argument("-w", "--watch", action="store_true",
                         help="watch the clipboard and download every supported link you copy")
     parser.add_argument("--ui", action="store_true", help="open the web UI in your browser")
@@ -59,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.watch:
         from .clipboard import watch
 
-        watch(args.quality, shared)
+        watch(args.quality, shared, limit=args.limit or 25)
         return 0
 
     if args.ui or not args.urls:
@@ -68,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         serve(args.port, open_browser=not args.no_browser, **shared)
         return 0
 
+    from . import lists
+
     failed = 0
     for url in args.urls:
         platform = core.detect_platform(url)
@@ -75,16 +80,32 @@ def main(argv: list[str] | None = None) -> int:
             print(f"✗ Not a YouTube, Instagram, X or TikTok link: {url}")
             failed += 1
             continue
-        print(f"→ [{core.PLATFORM_LABELS[platform]}] {url}")
-        try:
-            result = core.download(url, args.quality, on_progress=None if args.verbose else _bar,
-                                   verbose=args.verbose, **shared)
-        except Exception as exc:  # noqa: BLE001
-            print(f"\r✗ {str(exc).replace('ERROR: ', '')}".ljust(70))
-            failed += 1
-            continue
-        for f in result.files:
-            print(f"\r✓ {f}".ljust(70))
+        label = core.PLATFORM_LABELS[platform]
+        if lists.classify(url):
+            try:
+                listing = lists.read(url, args.limit, args.cookies_from_browser)
+            except Exception as exc:  # noqa: BLE001
+                print(f"✗ {str(exc).replace('ERROR: ', '')}")
+                failed += 1
+                continue
+            n = len(listing.entries)
+            print(f"→ [{label}] {listing.title}: {n} item{'s' if n != 1 else ''}")
+            items = [(e["url"], f"  [{i}/{n}] ", listing.title) for i, e in enumerate(listing.entries, 1)]
+        else:
+            print(f"→ [{label}] {url}")
+            items = [(url, "", None)]
+        for item_url, prefix, folder in items:
+            if prefix:
+                print(f"{prefix}{item_url}")
+            try:
+                result = core.download(item_url, args.quality, on_progress=None if args.verbose else _bar,
+                                       verbose=args.verbose, subfolder=folder, **shared)
+            except Exception as exc:  # noqa: BLE001
+                print(f"\r✗ {str(exc).replace('ERROR: ', '')}".ljust(70))
+                failed += 1
+                continue
+            for f in result.files:
+                print(f"\r✓ {f}".ljust(70))
     return 1 if failed else 0
 
 

@@ -10,7 +10,7 @@ from yoinkit import __version__  # noqa: E402
 
 datas, binaries, hiddenimports = collect_all("imageio_ffmpeg")  # bundles the ffmpeg binary
 datas += collect_data_files("yoinkit")  # the web UI page
-hiddenimports += ["yoinkit.cli", "yoinkit.web", "yoinkit.clipboard", "yoinkit.photos", "tkinter"]
+hiddenimports += ["yoinkit.cli", "yoinkit.web", "yoinkit.clipboard", "yoinkit.photos", "yoinkit.lists", "tkinter"]
 
 a = Analysis(
     ["entry.py"],

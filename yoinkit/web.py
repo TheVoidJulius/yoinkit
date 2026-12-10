@@ -26,6 +26,15 @@ def _open_folder(path: Path) -> None:
         subprocess.Popen(["xdg-open", str(path)])
 
 
+def _text(value, limit: int) -> str | None:
+    return str(value)[:limit] if isinstance(value, str) and value.strip() else None
+
+
+def _https(value) -> str | None:
+    """Only plain https image links from the preview; anything else is dropped."""
+    return value if isinstance(value, str) and value.startswith("https://") and len(value) < 2048 else None
+
+
 def make_handler(manager: JobManager, port: int, on_quit=None):
     page = resources.files("yoinkit").joinpath("static/index.html").read_bytes()
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
@@ -76,8 +85,12 @@ def make_handler(manager: JobManager, port: int, on_quit=None):
             data = self._body()
             if self.path == "/api/download":
                 url = core.find_url(str(data.get("url", ""))) or str(data.get("url", ""))
+                limit = data.get("limit")
                 try:
-                    job = manager.submit(url, str(data.get("quality", "best")))
+                    limit = int(limit) if limit else None
+                    job = manager.submit(url, str(data.get("quality", "best")), limit=limit,
+                                         whole_list=bool(data.get("whole_list")),
+                                         title=_text(data.get("title"), 300), thumbnail=_https(data.get("thumbnail")))
                 except ValueError as exc:
                     return self._json(400, {"error": str(exc)})
                 return self._json(200, job.to_dict())
@@ -90,6 +103,9 @@ def make_handler(manager: JobManager, port: int, on_quit=None):
                 except Exception as exc:  # noqa: BLE001
                     return self._json(400, {"error": str(exc).replace("ERROR: ", "")})
                 return self._json(200, {**info, "url": url, "platform": core.detect_platform(url)})
+            if self.path == "/api/skip":
+                manager.cancel_pending(int(data.get("group") or 0))
+                return self._json(200, {"ok": True})
             if self.path == "/api/open":
                 _open_folder(manager.output_dir)
                 return self._json(200, {"ok": True})

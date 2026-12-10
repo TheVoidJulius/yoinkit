@@ -28,7 +28,13 @@ def _reader():
 def _print_change(job: Job) -> None:
     label = core.PLATFORM_LABELS.get(job.platform or "", "?")
     name = job.title or job.url
-    if job.status == "queued":
+    if job.kind == "list":
+        if job.status == "queued":
+            print(f"  + [{label}] list    {job.title}: {job.total} items queued")
+        elif job.status == "error":
+            print(f"  ✗ [{label}] failed  {job.url}\n      {job.error}")
+        return
+    if job.status == "queued" and job.group is None:
         print(f"  + [{label}] queued  {job.url}")
     elif job.status == "finished":
         if len(job.files) > 1:
@@ -39,7 +45,7 @@ def _print_change(job: Job) -> None:
         print(f"  ✗ [{label}] failed  {name}\n      {job.error}")
 
 
-def watch(quality: str, manager_kwargs: dict, interval: float = 0.8) -> None:
+def watch(quality: str, manager_kwargs: dict, interval: float = 0.8, limit: int | None = 25) -> None:
     try:
         read = _reader()
     except Exception as exc:  # no display, or tkinter missing
@@ -56,7 +62,7 @@ def watch(quality: str, manager_kwargs: dict, interval: float = 0.8) -> None:
             url = core.find_url(read())
             if url and url != last and url not in seen:
                 seen.add(url)
-                manager.submit(url, quality)
+                manager.submit(url, quality, limit=limit)
             last = url or last
             time.sleep(interval)
     except KeyboardInterrupt:

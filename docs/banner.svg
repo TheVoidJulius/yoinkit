@@ -1,52 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" font-family="Bahnschrift, 'DIN Alternate', 'Avenir Next', Roboto, Helvetica, Arial, sans-serif">
   <defs>
-    <radialGradient id="glow" cx="18%" cy="30%" r="70%">
-      <stop offset="0" stop-color="#ff5a36" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#ff5a36" stop-opacity="0"/>
+    <radialGradient id="glow" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#f8fbfb"/>
+      <stop offset="1" stop-color="#e6ecee"/>
     </radialGradient>
-    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#f3ece4" fill-opacity="0.07"/>
+    <pattern id="holes" width="16" height="12" patternUnits="userSpaceOnUse">
+      <rect x="4" y="3" width="8" height="6" rx="1.5" fill="#eef2f3"/>
     </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a7d8c"/><stop offset="1" stop-color="#c9b48a"/>
+    </linearGradient>
+    <linearGradient id="neg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b09a82"/><stop offset="1" stop-color="#4a5f7a"/>
+    </linearGradient>
   </defs>
-  <rect width="1200" height="360" rx="24" fill="#141210"/>
-  <rect width="1200" height="360" rx="24" fill="url(#dots)"/>
-  <rect width="1200" height="360" rx="24" fill="url(#glow)"/>
+  <rect width="1200" height="360" rx="20" fill="url(#glow)"/>
 
-  <!-- app icon -->
-  <g transform="translate(90 92)">
-    <rect width="132" height="132" rx="30" fill="#ff5a36"/>
-    <path d="M50 36 L50 96 L101 66 Z" fill="#141210"/>
+  <text x="72" y="168" font-size="118" font-weight="700" letter-spacing="-4" fill="#1f2a30" font-stretch="condensed">yoinkit</text>
+  <text x="76" y="218" font-size="26" fill="#5f6e76">Videos, photos, playlists, channels.</text>
+  <text x="76" y="252" font-size="26" fill="#5f6e76">YouTube, Instagram, X, TikTok.</text>
+
+  <!-- film strip, tilted onto the light table -->
+  <g transform="translate(640 70) rotate(-4)">
+    <rect width="500" height="190" rx="4" fill="#3b2a1e"/>
+    <rect x="0" y="4" width="500" height="12" fill="url(#holes)"/>
+    <!-- frame 1: developed -->
+    <rect x="12" y="26" width="150" height="120" fill="url(#sky)"/>
+    <path d="M12 146 L62 96 L92 122 L122 92 L162 140 L162 146 Z" fill="#2f4a3a"/>
+    <circle cx="128" cy="56" r="12" fill="#f3e2b8"/>
+    <!-- frame 2: developing, half print half negative -->
+    <rect x="174" y="26" width="150" height="120" fill="url(#neg)"/>
+    <path d="M174 146 L224 96 L254 122 L284 92 L324 140 L324 146 Z" fill="#c9a98f"/>
+    <circle cx="290" cy="56" r="12" fill="#2a3550"/>
+    <rect x="174" y="26" width="78" height="120" fill="url(#sky)"/>
+    <path d="M174 146 L224 96 L252 122 L252 146 Z" fill="#2f4a3a"/>
+    <!-- frame 3: still a negative -->
+    <rect x="336" y="26" width="150" height="120" fill="url(#neg)" opacity=".7"/>
+    <path d="M336 146 L386 96 L416 122 L446 92 L486 140 L486 146 Z" fill="#c9a98f" opacity=".7"/>
+    <g font-size="13" font-weight="700" letter-spacing="2.2" fill="#e8a23b">
+      <text x="16" y="172">YOUTUBE   SAVED</text>
+      <text x="178" y="172">TIKTOK   52%</text>
+      <text x="340" y="172">X   WAITING</text>
+    </g>
+    <!-- grease-pencil tick on the finished frame -->
+    <path d="M128 30 l14 14 l28 -36" fill="none" stroke="#2e7d4f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-
-  <text x="258" y="178" font-size="96" font-weight="800" letter-spacing="-4" fill="#f3ece4">yoink<tspan fill="#ff5a36">it</tspan></text>
-  <text x="262" y="224" font-size="27" fill="#9a8f84">Copy a link. Yoink the video in top quality.</text>
-
-  <g font-size="17" font-weight="700" letter-spacing="1.5">
-    <g transform="translate(262 256)">
-      <rect width="124" height="38" rx="19" fill="none" stroke="#ff3b30" stroke-opacity="0.55"/>
-      <text x="62" y="25" text-anchor="middle" fill="#ff3b30">YOUTUBE</text>
-    </g>
-    <g transform="translate(398 256)">
-      <rect width="146" height="38" rx="19" fill="none" stroke="#e1306c" stroke-opacity="0.55"/>
-      <text x="73" y="25" text-anchor="middle" fill="#e1306c">INSTAGRAM</text>
-    </g>
-    <g transform="translate(556 256)">
-      <rect width="150" height="38" rx="19" fill="none" stroke="#8ab4f8" stroke-opacity="0.55"/>
-      <text x="75" y="25" text-anchor="middle" fill="#8ab4f8">X / TWITTER</text>
-    </g>
-    <g transform="translate(718 256)">
-      <rect width="104" height="38" rx="19" fill="none" stroke="#25f4ee" stroke-opacity="0.55"/>
-      <text x="52" y="25" text-anchor="middle" fill="#25f4ee">TIKTOK</text>
-    </g>
-  </g>
-
-  <!-- mini progress card -->
-  <g transform="translate(880 112)">
-    <rect width="236" height="136" rx="16" fill="#1d1a17" stroke="#2e2924"/>
-    <rect x="20" y="22" width="120" height="10" rx="5" fill="#f3ece4" fill-opacity="0.85"/>
-    <rect x="20" y="42" width="80" height="8" rx="4" fill="#9a8f84" fill-opacity="0.6"/>
-    <rect x="20" y="70" width="196" height="6" rx="3" fill="#2e2924"/>
-    <rect x="20" y="70" width="140" height="6" rx="3" fill="#ff5a36"/>
-    <text x="20" y="112" font-size="15" font-weight="600" fill="#7bd389">✓ 4K · merged to MP4</text>
-  </g>
+  <!-- grease-pencil ring -->
+  <path d="M72 300 C 70 282, 190 276, 300 280 S 420 292, 410 306 C 400 322, 230 326, 150 322 S 64 312, 84 294" fill="none" stroke="#d3242b" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="104" y="310" font-size="22" font-weight="600" fill="#1f2a30">Paste a link. Yoink it.</text>
 </svg>

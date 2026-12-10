@@ -4,134 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yoinkit</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><path d='M10 9l13 7-13 7z' fill='%23141210'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%233b2a1e'/><rect x='7' y='9' width='18' height='14' rx='1.5' fill='%23eef2f3'/><path d='M13 12.5v7l6-3.5z' fill='%23d3242b'/></svg>">
 <style>
+  /* Light table: the downloads are frames on a backlit sheet; progress develops a negative into a print. */
   :root {
-    --bg: #141210; --panel: #1d1a17; --line: #2e2924; --ink: #f3ece4; --mute: #9a8f84;
-    --accent: #ff5a36; --accent-ink: #141210; --ok: #7bd389; --bad: #ff7a7a;
-    --yt: #ff3b30; --ig: #e1306c; --tw: #8ab4f8; --tt: #25f4ee;
-    --radius: 14px;
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --table: #eef2f3; --glow: #f8fbfb; --ink: #1f2a30; --mute: #5f6e76; --hair: #cfd8dc;
+    --film: #3b2a1e; --film-deep: #2b1e15; --edge: #e8a23b;
+    --marker: #d3242b; --marker-ok: #2e7d4f;
+    --face: "Bahnschrift", "DIN Alternate", "DIN Next", "Avenir Next", "Roboto", system-ui, sans-serif;
+    --narrow: "Bahnschrift Condensed", "Bahnschrift SemiCondensed", "DIN Condensed", "Avenir Next Condensed",
+              "Roboto Condensed", "Arial Narrow", var(--face);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
-  h1 { font-size: 30px; letter-spacing: -0.03em; margin: 0; font-weight: 750; }
-  h1 span { color: var(--accent); }
-  .tagline { color: var(--mute); font-size: 14px; margin: 6px 0 0; }
-  .platforms { display: flex; gap: 6px; }
-  .pill { font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase;
-          padding: 4px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--mute); }
-  .pill.youtube { color: var(--yt); border-color: color-mix(in srgb, var(--yt) 40%, transparent); }
-  .pill.instagram { color: var(--ig); border-color: color-mix(in srgb, var(--ig) 40%, transparent); }
-  .pill.twitter { color: var(--tw); border-color: color-mix(in srgb, var(--tw) 40%, transparent); }
-  .pill.tiktok { color: var(--tt); border-color: color-mix(in srgb, var(--tt) 40%, transparent); }
+  html { background: var(--table); }
+  body {
+    margin: 0; color: var(--ink); font: 16px/1.45 var(--face); min-height: 100vh;
+    background: radial-gradient(ellipse 70% 55% at 50% 30%, var(--glow), var(--table) 70%);
+  }
+  main { max-width: 1060px; margin: 0 auto; padding: 44px 28px 64px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--marker); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-  .input-row { display: flex; gap: 10px; }
-  input[type=url] { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); color: var(--ink);
-    border-radius: 10px; padding: 14px 16px; font-size: 16px; outline: none; }
-  input[type=url]:focus { border-color: var(--accent); }
-  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line);
-    background: transparent; color: var(--ink); padding: 0 16px; font-weight: 600; }
-  button:hover { border-color: var(--mute); }
-  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  button.primary:hover { filter: brightness(1.08); }
-  button:disabled { opacity: .45; cursor: default; }
+  /* Masthead */
+  .mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .word { font: 700 76px/0.82 var(--narrow); letter-spacing: -0.035em; margin: 0; }
+  .lede { margin: 14px 0 0; color: var(--mute); max-width: 46ch; }
+  .where { text-align: right; font-size: 14px; color: var(--mute); }
+  .where b { display: block; color: var(--ink); font-weight: 600; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .textbtn { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px;
+             text-decoration-color: var(--hair); color: var(--ink); }
+  .textbtn:hover { text-decoration-color: var(--ink); }
 
-  .preview { display: none; gap: 14px; margin-top: 16px; align-items: center; }
-  .preview.show { display: flex; }
-  .preview img { width: 132px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--line); flex: none; }
-  .preview .meta { min-width: 0; }
-  .preview .title { font-weight: 650; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .preview .sub { color: var(--mute); font-size: 13px; margin-top: 4px; }
+  /* Link intake */
+  .intake { margin-top: 40px; }
+  .field { display: flex; align-items: stretch; border-bottom: 3px solid var(--ink); }
+  .field input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); outline: none;
+    font: 500 26px/1.2 var(--face); padding: 12px 0 14px; letter-spacing: -0.01em;
+  }
+  .field input::placeholder { color: #9aa8ae; }
+  .field:focus-within { border-bottom-color: var(--marker); }
+  .field button { background: none; border: 0; padding: 0 2px 0 18px; font-weight: 600; color: var(--mute); }
+  .field button:hover { color: var(--ink); }
 
-  .qualities { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .q { padding: 9px 14px; font-size: 14px; }
-  .q[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .qualities .note { margin: 0; color: var(--mute); font-size: 14px; }
-  .actions { display: flex; gap: 10px; margin-top: 16px; }
-  .actions .primary { padding: 13px 22px; font-size: 15px; }
-  .msg { color: var(--bad); font-size: 14px; margin-top: 12px; min-height: 1em; }
+  .found { display: none; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 28px; margin-top: 28px; align-items: start; }
+  .found.show { display: grid; }
+  .found h2 { font: 600 24px/1.2 var(--face); margin: 2px 0 6px; letter-spacing: -0.01em;
+              display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .found .by { color: var(--mute); margin: 0; }
+  .found .alt { margin: 14px 0 0; font-size: 15px; }
 
-  .section-head { display: flex; justify-content: space-between; align-items: center; margin: 34px 0 12px; }
-  .section-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0; }
-  .section-head .links { display: flex; gap: 8px; }
-  .section-head button { padding: 7px 12px; font-size: 13px; }
-  .jobs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .empty { color: var(--mute); font-size: 14px; text-align: center; padding: 28px; border: 1px dashed var(--line); border-radius: var(--radius); }
-  .job { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-  .job .top { display: flex; gap: 10px; align-items: center; }
-  .job .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-  .job .state { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; flex: none; }
-  .job.finished .state { color: var(--ok); }
-  .job.error .state { color: var(--bad); }
-  .bar { height: 4px; background: var(--line); border-radius: 4px; margin-top: 10px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
-  .job.processing .bar i { animation: pulse 1s ease-in-out infinite alternate; }
-  .job.finished .bar i { background: var(--ok); }
-  .job.finished .bar, .job.error .bar { display: none; }
-  .job .detail { color: var(--mute); font-size: 12.5px; margin-top: 8px; word-break: break-all; }
-  .job.error .detail { color: var(--bad); }
-  @keyframes pulse { from { opacity: .5 } to { opacity: 1 } }
-  footer { margin-top: 48px; color: var(--mute); font-size: 12.5px; text-align: center; }
-  footer a { color: var(--mute); }
-  .linkbtn { border: 0; padding: 0; color: var(--mute); text-decoration: underline; font-weight: 400; font-size: inherit; }
-  .linkbtn:hover { color: var(--ink); }
-  .stopped { text-align: center; padding-top: 30vh; color: var(--mute); }
-  .stopped h1 { color: var(--ink); margin-bottom: 8px; }
-  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 11px; }
+  /* Film strip with sprocket holes along both rebates */
+  .strip {
+    --hole: radial-gradient(circle at 50% 50%, var(--table) 0 2.6px, transparent 3px);
+    background: var(--hole) 0 5px / 12px 10px repeat-x, var(--film);
+    padding: 18px 8px 26px; display: flex; gap: 6px; border-radius: 3px; max-width: 520px; overflow: hidden;
+  }
+  .strip .cell { position: relative; flex: none; }
+  .strip img, .strip .blank { display: block; width: 200px; aspect-ratio: 16 / 10; object-fit: cover; background: var(--film-deep); }
+  .strip.many img, .strip.many .blank { width: 92px; }
+  .edgeprint { font: 600 11px/1 var(--narrow); letter-spacing: .14em; color: var(--edge); white-space: nowrap;
+               position: absolute; left: 2px; bottom: -18px; }
+  .strip.loading img { opacity: .25; }
+
+  /* Choices, marked like a grease-pencil circle on a contact sheet */
+  .choices { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; }
+  .choices .set { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+  .choices .set > span { color: var(--mute); font-size: 14px; margin-right: 8px; }
+  .opt { position: relative; background: none; border: 0; padding: 8px 12px; font-weight: 600; font-size: 16px; color: var(--mute); }
+  .opt:hover { color: var(--ink); }
+  .opt[aria-pressed=true] { color: var(--ink); }
+  .opt svg { position: absolute; inset: -4px -6px; width: calc(100% + 12px); height: calc(100% + 8px); overflow: visible; pointer-events: none; }
+  .opt svg path { fill: none; stroke: var(--marker); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: 0; }
+  .opt.just svg path { animation: draw .35s ease-out both; }
+  .choices .note { margin: 0; color: var(--mute); }
+  @keyframes draw { from { stroke-dashoffset: 260; } }
+
+  .act { margin-top: 26px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .yoink { background: var(--marker); color: #fff; border: 0; border-radius: 4px; padding: 14px 26px;
+           font: 700 19px/1 var(--narrow); letter-spacing: .02em; }
+  .yoink:hover { background: #b81d23; }
+  .yoink:disabled { background: #c3cdd1; color: #f4f7f8; cursor: default; }
+  .msg { color: var(--marker); margin: 0; }
+
+  /* Contact sheet */
+  .sheet { margin-top: 64px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--hair); padding-bottom: 10px; }
+  .sheet-head h2 { font: 600 20px/1 var(--face); margin: 0; }
+  .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 34px 22px; margin-top: 24px; }
+  .empty { grid-column: 1 / -1; color: var(--mute); padding: 26px 0; }
+  kbd { font: 600 13px var(--face); border: 1px solid var(--hair); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--glow); }
+
+  .frame { min-width: 0; }
+  .shot { position: relative; padding: 16px 7px 22px; border-radius: 3px;
+          background: radial-gradient(circle, var(--table) 0 2.4px, transparent 2.8px) 0 4px / 11px 9px repeat-x, var(--film); }
+  .pic { position: relative; aspect-ratio: 16 / 10; background: var(--film-deep); overflow: hidden; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic .neg { filter: invert(1) sepia(.55) saturate(.7) hue-rotate(160deg) brightness(.92); }
+  .pic .pos { clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0); transition: clip-path .7s ease-out; }
+  .pic .none { position: absolute; inset: 0; display: grid; place-items: center; font: 700 22px var(--narrow);
+               letter-spacing: .1em; color: color-mix(in srgb, var(--edge) 55%, transparent); }
+  .frame.queued .pic, .frame.listing .pic { opacity: .55; }
+  .frame.error .pic img { opacity: .35; }
+  .shot .edgeprint { left: 9px; bottom: 6px; right: 9px; overflow: hidden; text-overflow: ellipsis; }
+  .mark { position: absolute; right: -10px; top: -12px; width: 46px; height: 46px; overflow: visible; }
+  .mark path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 120; animation: draw .4s ease-out both; }
+  .mark.ok path { stroke: var(--marker-ok); }
+  .mark.bad path { stroke: var(--marker); }
+  .cap { margin-top: 10px; }
+  .cap .t { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cap .s { color: var(--mute); font-size: 14px; margin-top: 3px; overflow-wrap: anywhere; }
+  .frame.error .cap .s { color: var(--marker); }
+
+  .roll { grid-column: 1 / -1; }
+  .roll-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .roll-head h3 { font: 700 26px/1.1 var(--narrow); margin: 0; letter-spacing: -0.01em; }
+  .roll-head .s { color: var(--mute); }
+  .roll-head .s.bad { color: var(--marker); }
+  .roll .frames { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 26px 14px; }
+  .roll .cap .t { font-size: 14px; }
+
+  footer { margin-top: 80px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--mute); font-size: 14px; }
+  footer a { color: inherit; }
+  .stopped { padding-top: 26vh; }
+  .stopped p { color: var(--mute); }
+
+  @media (max-width: 720px) {
+    main { padding: 28px 18px 48px; }
+    .word { font-size: 58px; }
+    .where { text-align: left; }
+    .field input { font-size: 20px; }
+    .found { grid-template-columns: 1fr; }
+    .strip img, .strip .blank { width: 100%; }
+    .strip.many img, .strip.many .blank { width: 74px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <header>
+  <header class="mast">
     <div>
-      <h1>yoink<span>it</span></h1>
-      <p class="tagline">Paste a link. Get the video or photos in the best quality.</p>
+      <h1 class="word">yoinkit</h1>
+      <p class="lede">Paste a link from YouTube, Instagram, X or TikTok. Videos, photos, playlists and whole channels, in the best quality there is.</p>
     </div>
-    <div class="platforms">
-      <span class="pill youtube">YouTube</span><span class="pill instagram">Insta</span>
-      <span class="pill twitter">X</span><span class="pill tiktok">TikTok</span>
-    </div>
+    <div class="where">Saving to <b id="out">Downloads</b><button class="textbtn" id="open">Open folder</button></div>
   </header>
 
-  <section class="card">
-    <form class="input-row" id="form">
-      <input type="url" id="url" placeholder="https://… paste a YouTube, Instagram, X or TikTok link (videos or photos)" autocomplete="off" autofocus>
-      <button type="button" id="paste" title="Paste from clipboard">Paste</button>
+  <section class="intake" aria-label="New download">
+    <form class="field" id="form">
+      <label class="sr" for="url">Link</label>
+      <input type="url" id="url" placeholder="Paste a link" autocomplete="off" autofocus>
+      <button type="button" id="paste">Paste</button>
     </form>
-    <div class="preview" id="preview">
-      <img id="thumb" alt="" referrerpolicy="no-referrer">
-      <div class="meta"><div class="title" id="ptitle"></div><div class="sub" id="psub"></div></div>
+
+    <div class="found" id="found" aria-live="polite">
+      <div class="strip" id="strip"></div>
+      <div>
+        <h2 id="ftitle"></h2>
+        <p class="by" id="fby"></p>
+        <p class="alt" id="alt" hidden></p>
+      </div>
     </div>
-    <div class="qualities" id="qualities" role="group" aria-label="Quality"></div>
-    <div class="actions">
-      <button class="primary" id="go" disabled>Download</button>
+
+    <div class="choices" id="choices"></div>
+    <div class="act">
+      <button class="yoink" id="go" disabled>Yoink it</button>
+      <p class="msg" id="msg" role="alert"></p>
     </div>
-    <div class="msg" id="msg"></div>
   </section>
 
-  <div class="section-head">
-    <h2>Downloads</h2>
-    <div class="links">
-      <button id="clear">Clear finished</button>
-      <button id="open">Open folder</button>
+  <section class="sheet" aria-label="Downloads">
+    <div class="sheet-head">
+      <h2>Downloads</h2>
+      <button class="textbtn" id="clear">Clear finished</button>
     </div>
-  </div>
-  <div class="jobs" id="jobs"><div class="empty">Nothing yet. Tip: press <kbd>Ctrl</kbd>+<kbd>V</kbd> anywhere on this page.</div></div>
+    <div class="frames" id="frames"></div>
+  </section>
 
-  <footer>Saving to <span id="out">…</span> · Powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> · Only download what you have the right to. · <button class="linkbtn" id="quit">Quit yoinkit</button></footer>
+  <footer>
+    <span>Only download what you have the right to. Powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>.</span>
+    <button class="textbtn" id="quit">Quit yoinkit</button>
+  </footer>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const LABEL = { youtube: "YouTube", instagram: "Instagram", twitter: "X", tiktok: "TikTok" };
-const PRESETS = [["best", "Best"], ["2160", "4K"], ["1440", "1440p"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["audio", "Audio (MP3)"]];
+const SITE = { youtube: "YouTube", instagram: "Instagram", twitter: "X", tiktok: "TikTok" };
+const PRESETS = [["best", "Best"], ["2160", "4K"], ["1440", "1440p"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["audio", "Sound only"]];
+const LIMITS = [[10, "Newest 10"], [25, "Newest 25"], [50, "Newest 50"], [0, "All"]];
+const RING = "M6 22C4 11 30 3 60 4s58 6 56 17c-2 12-36 16-62 15S5 33 9 18";
+const TICK = "M8 25l10 10L39 9";
+const CROSS = "M10 10l26 26M36 10L10 36";
+
 let quality = localStorage.getItem("yoinkit.quality") || "best";
-let current = null;  // url that the preview belongs to
-let infoSeq = 0;
+let limit = +(localStorage.getItem("yoinkit.limit") || 25);
+let info = null, current = null, wholeList = false, infoSeq = 0, justPicked = null;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svg = (d, cls) => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", cls ? "0 0 46 46" : "0 0 120 40"); s.setAttribute("preserveAspectRatio", "none");
+  s.setAttribute("aria-hidden", "true"); if (cls) s.setAttribute("class", cls);
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); return s;
+};
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 function supported(text) {
   const m = (text || "").match(/https?:\/\/[^\s<>"']+/i);
@@ -142,34 +222,16 @@ function supported(text) {
     return ok.some((h) => host === h || host.endsWith("." + h)) ? m[0] : null;
   } catch { return null; }
 }
-
-function plural(n, word) { return `${n} ${word}${n === 1 ? "" : "s"}`; }
-
-function mediaCount(info) {
-  if (!info.photos) return info.videos > 1 ? plural(info.videos, "video") : "";
-  return [plural(info.photos, "photo"), info.videos ? plural(info.videos, "video") : ""].filter(Boolean).join(" + ");
+function siteOf(url) {
+  const h = new URL(url).hostname;
+  return /youtu/.test(h) ? "youtube" : /instagr/.test(h) ? "instagram" : /tiktok/.test(h) ? "tiktok" : "twitter";
 }
-
-function renderQualities(maxHeight, photosOnly) {
-  const box = $("qualities");
-  box.replaceChildren();
-  if (photosOnly) {
-    const note = document.createElement("p"); note.className = "note";
-    note.textContent = "Photos are saved at full resolution.";
-    box.append(note);
-    return;
-  }
-  for (const [value, label] of PRESETS) {
-    if (maxHeight && /^\d+$/.test(value) && +value > maxHeight) continue;
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "q"; b.textContent = label;
-    if (value === "best" && maxHeight) b.textContent = `Best (${maxHeight >= 2160 ? "4K" : maxHeight + "p"})`;
-    b.setAttribute("aria-pressed", value === quality);
-    b.onclick = () => { quality = value; localStorage.setItem("yoinkit.quality", value); renderQualities(maxHeight); };
-    box.append(b);
-  }
+function clock(s) {
+  if (!s) return "";
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
-
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await r.json();
@@ -177,106 +239,239 @@ async function api(path, body) {
   return data;
 }
 
-function fmtDuration(s) {
-  if (!s) return "";
-  s = Math.round(s);
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, "0");
-  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+/* ---------- Preview ---------- */
+function picture(src, w) {
+  if (!src) return el("div", "blank");
+  const img = new Image(); img.src = src; img.alt = ""; img.referrerPolicy = "no-referrer";
+  img.onerror = () => img.replaceWith(el("div", "blank"));
+  return img;
+}
+function isList() { return info && (info.kind === "list" || (wholeList && info.playlist)); }
+
+function renderFound() {
+  const strip = $("strip");
+  strip.replaceChildren(); strip.className = "strip";
+  $("alt").hidden = true;
+  if (!info) return;
+  if (info.kind === "list") {
+    strip.classList.add("many");
+    (info.items.length ? info.items : [{}]).slice(0, 5).forEach((it, i) => {
+      const c = el("div", "cell"); c.append(picture(it.thumbnail), el("span", "edgeprint", String(i + 1).padStart(2, "0")));
+      strip.append(c);
+    });
+    $("ftitle").textContent = info.title;
+    const what = info.list_kind === "playlist" ? "in this playlist" : info.list_kind === "channel" ? "on this channel" : "on this profile";
+    $("fby").textContent = `${info.more ? info.count + "+" : info.count} videos ${what}`;
+  } else {
+    const c = el("div", "cell"); c.append(picture(info.thumbnail));
+    const edge = [SITE[info.platform], info.max_height ? info.max_height + "P" : "", clock(info.duration),
+      info.photos ? plural(info.photos, "photo") : ""].filter(Boolean).join("   ").toUpperCase();
+    c.append(el("span", "edgeprint", edge));
+    strip.append(c);
+    $("ftitle").textContent = info.title;
+    $("fby").textContent = [info.uploader, info.photos && info.videos ? `${plural(info.photos, "photo")} and ${plural(info.videos, "video")}` : ""].filter(Boolean).join(", ");
+    if (info.playlist) {
+      const a = $("alt"); a.hidden = false; a.replaceChildren();
+      const b = el("button", "textbtn", wholeList ? `Just this video` : `Get the whole playlist instead (${info.playlist.count} videos)`);
+      b.type = "button";
+      b.onclick = () => { wholeList = !wholeList; renderFound(); renderChoices(); };
+      a.append(wholeList ? `Getting all of ${info.playlist.title}. ` : `This video is part of ${info.playlist.title}. `, b);
+    }
+  }
+}
+
+function option(label, pressed, onPick, key) {
+  const b = el("button", "opt", label); b.type = "button";
+  b.setAttribute("aria-pressed", pressed);
+  if (pressed) { b.append(svg(RING)); if (justPicked === key) b.classList.add("just"); }
+  b.onclick = () => { justPicked = key; onPick(); renderChoices(); };
+  return b;
+}
+
+function renderChoices() {
+  const box = $("choices"); box.replaceChildren();
+  const photosOnly = info && info.kind === "post" && info.videos === 0;
+  if (photosOnly) {
+    box.append(el("p", "note", "Every photo is saved at full size."));
+  } else {
+    const set = el("div", "set"); set.append(el("span", null, "Quality"));
+    const maxH = info && info.kind === "post" && !isList() ? info.max_height : null;
+    for (const [value, label] of PRESETS) {
+      if (maxH && /^\d+$/.test(value) && +value > maxH) continue;
+      const text = value === "best" && maxH ? `Best (${maxH >= 2160 ? "4K" : maxH + "p"})` : label;
+      set.append(option(text, value === quality, () => { quality = value; localStorage.setItem("yoinkit.quality", value); }, "q" + value));
+    }
+    box.append(set);
+  }
+  if (isList()) {
+    const set = el("div", "set"); set.append(el("span", null, "How many"));
+    const total = info.kind === "list" ? info.count : info.playlist.count;
+    for (const [n, label] of LIMITS) {
+      if (n && total && !info.more && n >= total) continue;
+      const text = n ? label : (total && !(info.more) ? `All ${total}` : "All");
+      set.append(option(text, n === limit || (!n && limit && total && !info.more && limit >= total),
+        () => { limit = n; localStorage.setItem("yoinkit.limit", n); }, "n" + n));
+    }
+    box.append(set);
+  }
+  justPicked = null;
+  const go = $("go");
+  if (isList()) {
+    const total = info.kind === "list" ? info.count : info.playlist.count;
+    const n = limit && (info.more || limit < total) ? limit : total;
+    go.textContent = `Yoink ${info.more && !limit ? "all" : n} videos`;
+  } else if (info && info.kind === "post" && info.photos && !info.videos) {
+    go.textContent = `Yoink ${plural(info.photos, "photo")}`;
+  } else {
+    go.textContent = "Yoink it";
+  }
 }
 
 async function onUrlChange() {
   const url = supported($("url").value);
   $("msg").textContent = "";
   $("go").disabled = !url;
-  if (!url) { $("preview").classList.remove("show"); current = null; renderQualities(); return; }
+  if (!url) { $("found").classList.remove("show"); current = info = null; renderChoices(); return; }
   if (url === current) return;
-  current = url;
+  current = url; info = null; wholeList = false;
   const seq = ++infoSeq;
-  $("preview").classList.add("show");
-  $("thumb").removeAttribute("src");
-  $("ptitle").textContent = "Looking it up…";
-  $("psub").textContent = LABEL[platformOf(url)] || "";
+  $("found").classList.add("show");
+  $("strip").className = "strip loading"; $("strip").replaceChildren(el("div", "blank"));
+  $("ftitle").textContent = "Looking it up";
+  $("fby").textContent = SITE[siteOf(url)];
+  $("alt").hidden = true;
   try {
-    const info = await api("/api/info", { url });
+    const data = await api("/api/info", { url });
     if (seq !== infoSeq) return;
-    if (info.thumbnail) $("thumb").src = info.thumbnail;
-    $("ptitle").textContent = info.title;
-    $("psub").textContent = [LABEL[info.platform], info.uploader, fmtDuration(info.duration),
-      info.max_height ? `up to ${info.max_height}p` : "", mediaCount(info)].filter(Boolean).join(" · ");
-    renderQualities(info.max_height, info.videos === 0);
+    info = data;
+    renderFound(); renderChoices();
   } catch (e) {
     if (seq !== infoSeq) return;
-    $("ptitle").textContent = "Couldn't preview this link — you can still try downloading.";
-    $("psub").textContent = e.message;
+    $("strip").className = "strip";
+    $("ftitle").textContent = "No preview for this link";
+    $("fby").textContent = e.message;
   }
-}
-
-function platformOf(url) {
-  const h = new URL(url).hostname;
-  if (/youtu/.test(h)) return "youtube";
-  if (/instagr/.test(h)) return "instagram";
-  if (/tiktok/.test(h)) return "tiktok";
-  return "twitter";
 }
 
 async function download() {
   const url = supported($("url").value);
   if (!url) return;
   $("go").disabled = true;
+  const body = { url, quality };
+  if (isList()) { body.limit = limit || null; body.whole_list = wholeList; }
+  else if (info && info.kind === "post") { body.title = info.title; body.thumbnail = info.thumbnail; }
   try {
-    await api("/api/download", { url, quality });
-    $("url").value = ""; current = null;
-    $("preview").classList.remove("show");
-    renderQualities();
+    await api("/api/download", body);
+    $("url").value = ""; current = info = null; wholeList = false;
+    $("found").classList.remove("show");
+    renderChoices();
     refresh();
   } catch (e) { $("msg").textContent = e.message; }
   $("go").disabled = !supported($("url").value);
 }
 
-function jobState(j) {
-  if (j.status === "queued") return "Queued";
-  if (j.status === "downloading") {
-    const sp = j.speed ? ` · ${(j.speed / 1048576).toFixed(1)} MB/s` : "";
-    return `${j.percent.toFixed(0)}%${sp}`;
+/* ---------- Contact sheet ---------- */
+const nodes = new Map();  // job id -> element, so frames update in place instead of reloading images
+
+function edgeFor(j) {
+  const site = (SITE[j.platform] || "").toUpperCase();
+  if (j.status === "listing") return `${site}   READING LIST`;
+  if (j.status === "queued") return `${site}   WAITING`;
+  if (j.status === "downloading") return `${site}   ${Math.round(j.percent)}%${j.speed ? "   " + (j.speed / 1048576).toFixed(1) + " MB/S" : ""}`;
+  if (j.status === "processing") return `${site}   MERGING`;
+  if (j.status === "finished") return `${site}   SAVED`;
+  return `${site}   ${j.error === "Skipped" ? "SKIPPED" : "FAILED"}`;
+}
+function statusLine(j) {
+  if (j.status === "error") return j.error;
+  if (j.status === "finished") {
+    const f = j.files[0] || "";
+    const ext = (f.split(".").pop() || "").toUpperCase();
+    return j.files.length > 1 ? `Saved ${j.files.length} files` : `Saved as ${ext}`;
   }
-  if (j.status === "processing") return "Merging…";
-  if (j.status === "finished") return "Done";
-  return "Failed";
+  if (j.status === "processing") return "Putting video and sound together";
+  if (j.status === "downloading") return "Downloading";
+  if (j.status === "listing") return "Reading the list";
+  return "Waiting its turn";
+}
+
+function frameNode(j) {
+  let n = nodes.get(j.id);
+  if (!n) {
+    n = el("figure", "frame"); n.style.margin = "0";
+    const shot = el("div", "shot"), pic = el("div", "pic");
+    if (j.thumbnail) {
+      for (const cls of ["neg", "pos"]) { const img = picture(j.thumbnail); img.className = cls; pic.append(img); }
+    } else pic.append(el("span", "none", SITE[j.platform] || ""));
+    shot.append(pic, el("span", "edgeprint"));
+    const cap = el("figcaption", "cap"); cap.append(el("div", "t"), el("div", "s"));
+    n.append(shot, cap); nodes.set(j.id, n);
+  }
+  const done = j.status === "finished", bad = j.status === "error";
+  n.className = `frame ${j.status}`;
+  n.querySelector(".pic").style.setProperty("--p", `${done || j.status === "processing" ? 100 : j.status === "downloading" ? j.percent : 0}%`);
+  n.querySelector(".shot > .edgeprint").textContent = edgeFor(j);
+  n.querySelector(".t").textContent = j.title || j.url;
+  n.querySelector(".t").title = j.url;
+  n.querySelector(".s").textContent = statusLine(j);
+  n.querySelector(".s").title = j.files.join("\n");
+  const want = done ? "ok" : bad ? "bad" : "";
+  const mark = n.querySelector(".mark");
+  if ((mark && mark.dataset.kind) !== want) {
+    if (mark) mark.remove();
+    if (want) { const m = svg(want === "ok" ? TICK : CROSS, `mark ${want}`); m.dataset.kind = want; n.querySelector(".shot").append(m); }
+  }
+  return n;
+}
+
+function rollNode(g, kids) {
+  let n = nodes.get(g.id);
+  if (!n) {
+    n = el("section", "roll");
+    const head = el("div", "roll-head"); head.append(el("h3"), el("span", "s"));
+    const skip = el("button", "textbtn", "Skip the rest"); skip.type = "button";
+    skip.onclick = () => api("/api/skip", { group: g.id }).then(refresh);
+    head.append(skip);
+    n.append(head, el("div", "frames")); nodes.set(g.id, n);
+  }
+  n.querySelector("h3").textContent = g.title || g.url;
+  const s = n.querySelector(".roll-head .s");
+  s.className = "s" + (g.status === "error" ? " bad" : "");
+  s.textContent = g.status === "listing" ? "Reading the list"
+    : g.status === "error" && !g.total ? g.error
+    : `${g.done || 0} of ${g.total} saved${g.failed ? `, ${g.failed} failed or skipped` : ""}`;
+  n.querySelector(".textbtn").hidden = !kids.some((k) => k.status === "queued");
+  const grid = n.querySelector(".frames");
+  const want = kids.slice().reverse().map(frameNode);
+  if (want.some((w, i) => grid.children[i] !== w) || grid.children.length !== want.length) grid.replaceChildren(...want);
+  return n;
 }
 
 function renderJobs(jobs) {
-  const box = $("jobs");
-  if (!jobs.length) {
-    if (!box.querySelector(".empty")) box.innerHTML = '<div class="empty">Nothing yet. Tip: press <kbd>Ctrl</kbd>+<kbd>V</kbd> anywhere on this page.</div>';
+  const box = $("frames");
+  const kidsOf = new Map();
+  for (const j of jobs) if (j.group) (kidsOf.get(j.group) || kidsOf.set(j.group, []).get(j.group)).push(j);
+  const top = jobs.filter((j) => !j.group);
+  if (!top.length) {
+    nodes.clear();
+    if (!box.querySelector(".empty")) {
+      const e = el("p", "empty", "Nothing here yet. Paste a link above, or press ");
+      const k1 = el("kbd", null, "Ctrl"), k2 = el("kbd", null, "V");
+      e.append(k1, " + ", k2, " anywhere on the page.");
+      box.replaceChildren(e);
+    }
     return;
   }
-  box.replaceChildren(...jobs.map((j) => {
-    const el = document.createElement("div");
-    el.className = `job ${j.status}`;
-    const top = document.createElement("div"); top.className = "top";
-    const pill = document.createElement("span"); pill.className = `pill ${j.platform}`; pill.textContent = LABEL[j.platform] || "?";
-    const name = document.createElement("div"); name.className = "name"; name.textContent = j.title || j.url; name.title = j.url;
-    const state = document.createElement("div"); state.className = "state"; state.textContent = jobState(j);
-    top.append(pill, name, state);
-    const bar = document.createElement("div"); bar.className = "bar";
-    const fill = document.createElement("i"); fill.style.width = `${j.percent}%`; bar.append(fill);
-    el.append(top, bar);
-    const file = j.files[0] || "";
-    const saved = j.files.length > 1 ? `Saved ${j.files.length} files` : `Saved as ${file.split(/[\\/]/).pop()}`;
-    const detail = j.status === "error" ? j.error : j.status === "finished" ? saved : "";
-    if (detail) {
-      const d = document.createElement("div"); d.className = "detail"; d.textContent = detail;
-      if (j.status === "finished") d.title = file;
-      el.append(d);
-    }
-    return el;
-  }));
+  const want = top.map((j) => (j.kind === "list" ? rollNode(j, kidsOf.get(j.id) || []) : frameNode(j)));
+  if (want.some((w, i) => box.children[i] !== w) || box.children.length !== want.length) box.replaceChildren(...want);
+  const live = new Set(jobs.map((j) => j.id));
+  for (const id of nodes.keys()) if (!live.has(id)) nodes.delete(id);
 }
 
 async function refresh() {
   try {
     const data = await api("/api/jobs");
-    $("out").textContent = data.output;
+    $("out").textContent = data.output; $("out").title = data.output;
     renderJobs(data.jobs);
   } catch { /* server stopped */ }
 }
@@ -286,7 +481,7 @@ $("form").addEventListener("submit", (e) => { e.preventDefault(); download(); })
 $("go").onclick = download;
 $("paste").onclick = async () => {
   try { $("url").value = await navigator.clipboard.readText(); onUrlChange(); $("url").focus(); }
-  catch { $("msg").textContent = "Your browser blocked clipboard access — press Ctrl+V in the box instead."; }
+  catch { $("msg").textContent = "The browser blocked the clipboard. Click the box and press Ctrl+V instead."; }
 };
 document.addEventListener("paste", (e) => {
   if (document.activeElement === $("url")) return;
@@ -294,16 +489,18 @@ document.addEventListener("paste", (e) => {
   if (supported(text)) { $("url").value = text; onUrlChange(); }
 });
 $("open").onclick = () => api("/api/open", {});
+$("clear").onclick = () => api("/api/clear", {}).then(refresh);
 $("quit").onclick = async () => {
-  const busy = (await api("/api/jobs")).jobs.some((j) => ["queued", "downloading", "processing"].includes(j.status));
+  const busy = (await api("/api/jobs")).jobs.some((j) => ["queued", "listing", "downloading", "processing"].includes(j.status));
   if (busy && !confirm("Downloads are still running. Quit anyway?")) return;
   await api("/api/quit", {}).catch(() => {});
   clearInterval(poller);
-  document.querySelector("main").innerHTML = '<div class="stopped"><h1>yoink<span>it</span> has stopped</h1><p>You can close this tab. Open the app again whenever you need it.</p></div>';
+  const m = document.querySelector("main"); m.replaceChildren();
+  const s = el("div", "stopped"); s.append(el("h1", "word", "yoinkit"), el("p", null, "yoinkit has stopped. You can close this tab and open the app again whenever you need it."));
+  m.append(s);
 };
-$("clear").onclick = () => api("/api/clear", {}).then(refresh);
 
-renderQualities();
+renderChoices();
 refresh();
 const poller = setInterval(refresh, 700);
 </script>

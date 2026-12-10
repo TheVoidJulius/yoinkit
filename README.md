@@ -30,7 +30,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/screenshots/preview.png" alt="Pasting a YouTube link shows a preview with title, length and the best available quality (4K), plus quality buttons" width="760">
+  <img src="docs/screenshots/preview.png" alt="Pasting a YouTube link shows the video as a film frame with its title, and quality choices with Best (4K) circled in red pencil" width="760">
 </p>
 
 ---
@@ -44,13 +44,20 @@
 | 📋 **Copy = download** | Clipboard mode watches what you copy. Copy a link in any app and it's already downloading. |
 | 👀 **See it before you save it** | A preview shows the thumbnail, title, length and the highest resolution available. |
 | 🖼 **Photos and carousels** | Instagram photo posts and carousels, X/Twitter photo posts, TikTok photo slideshows. Every image is saved at full size, and videos inside a carousel are saved too. |
-| 🎚 **Pick your size** | Best, 4K, 1440p, 1080p, 720p, 480p, or **MP3 audio only**. |
+| 🎞 **Playlists and channels** | Paste a YouTube playlist or channel (or a TikTok profile) and pick the newest 10, 25, 50 or all. Each one lands in its own folder. |
+| 🎚 **Pick your size** | Best, 4K, 1440p, 1080p, 720p, 480p, or **sound only** (MP3). |
 | 📱 **Plays everywhere** | Turn on *compatible* mode for H.264/AAC files that open on old TVs, phones and WhatsApp. |
 | 📦 **Nothing to install** | One download per OS. ffmpeg is built in. No Python needed. |
 | 🔒 **Private by design** | Runs 100% on your machine. The page only listens on `127.0.0.1`, and requests from other websites are blocked. |
 
 <p align="center">
-  <img src="docs/screenshots/downloads.png" alt="The downloads list: a 4K YouTube video at 38% with speed shown, and finished YouTube MP3, X and Instagram downloads" width="760">
+  <img src="docs/screenshots/channel.png" alt="A NASA channel link shows a film strip of its newest videos, with 'Newest 25' circled and a button that says Yoink 25 videos" width="760">
+</p>
+
+Downloads sit on a contact sheet. While a file downloads, its frame shows as a film negative and the picture develops across it as the bytes arrive. Finished frames get a green pencil tick.
+
+<p align="center">
+  <img src="docs/screenshots/downloads.png" alt="The downloads sheet: a 4K video 31% developed from negative to positive, a finished 7-photo X post, and a NASA channel group with 4 of 4 saved" width="760">
 </p>
 
 ## 🚀 Get started
@@ -116,6 +123,8 @@ Saving to ~/Downloads/yoinkit. Press Ctrl+C to stop.
 yoinkit https://youtu.be/jNQXAC9IVRw            # best quality
 yoinkit -q 720 <link> <link> <link>              # several at once, capped at 720p
 yoinkit -q audio <link>                          # MP3 only
+yoinkit -n 10 https://www.youtube.com/@NASA      # newest 10 videos of a channel
+yoinkit <playlist link>                          # every video in a playlist
 yoinkit -o ~/Videos/clips <link>                 # choose the folder
 yoinkit --compatible <link>                      # H.264/AAC that plays on anything
 ```
@@ -129,6 +138,7 @@ Files go to `Downloads/yoinkit/<Site>/` unless you pick another folder.
 | --- | --- |
 | `-q, --quality` | `best` (default), `2160`, `1440`, `1080`, `720`, `480` or `audio` |
 | `-o, --output` | Folder to save into |
+| `-n, --limit` | For playlists, channels and profiles: only the newest N (default: all; 25 in clipboard mode) |
 | `-w, --watch` | Clipboard mode |
 | `--ui` | Open the app (the default when no links are given) |
 | `--port` | Port for the app (default `8765`) |
@@ -167,9 +177,17 @@ Sites change constantly. yoinkit uses <a href="https://github.com/yt-dlp/yt-dlp"
 </details>
 
 <details>
+<summary><b>Can I download a whole playlist or channel?</b></summary>
+
+Yes, for YouTube playlists and channels (`youtube.com/@name`, `/videos`, `/shorts`, `/streams`) and TikTok profiles. Pick how many of the newest you want; each video downloads on its own, so one failure doesn't stop the rest, and **Skip the rest** stops the ones not started yet. Got a video link that's part of a playlist (`watch?v=…&list=…`)? The preview offers the whole playlist too.
+
+Whole Instagram and X profiles don't work: both sites only show profiles to logged-in users. For Instagram you can try `--cookies-from-browser chrome`. TikTok profiles are untested, because TikTok is blocked where yoinkit is developed.
+</details>
+
+<details>
 <summary><b>Does it download photos or carousels?</b></summary>
 
-Yes. Paste the post link like any other. yoinkit saves every image at the biggest size the site has (Instagram up to 1440 px, X at the original upload size), numbered `01`, `02`… in the order of the post. If a carousel mixes photos and videos, you get both. The quality buttons only affect videos; picking **Audio (MP3)** skips photos.
+Yes. Paste the post link like any other. yoinkit saves every image at the biggest size the site has (Instagram up to 1440 px, X at the original upload size), numbered `01`, `02`… in the order of the post. If a carousel mixes photos and videos, you get both. The quality buttons only affect videos; picking **Sound only** skips photos.
 </details>
 
 <details>
@@ -192,6 +210,7 @@ flowchart LR
 yoinkit/
   core.py       site detection, quality presets, the yt-dlp call
   photos.py     photo posts and carousels (Instagram, X, TikTok)
+  lists.py      playlists, channels and profiles
   jobs.py       background download queue shared by the app and clipboard mode
   cli.py        command-line entry point
   clipboard.py  clipboard watcher
@@ -224,7 +243,8 @@ Refresh the screenshots with `python docs/screenshots.py` while `yoinkit --no-br
 ## 🗺 Wishlist
 
 - [x] Photos and image carousels
-- [ ] Playlists and whole profiles
+- [x] Playlists and channels (YouTube), profiles (TikTok)
+- [ ] Whole Instagram and X profiles (both sites hide them from logged-out apps)
 - [ ] System tray / menu bar icon
 - [ ] Browser extension button ("yoink this page")
 - [ ] Signed Windows exe and notarized Mac app

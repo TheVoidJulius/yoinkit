@@ -61,6 +61,10 @@ jobs:
           env PATH="/usr/bin:/bin" "$BIN" -o pics "https://x.com/NASA/status/2130037478379663637"
           n=$(find pics -name "*.jpg" | wc -l); echo "photos: $n"
           [ "$n" -eq 7 ] || { echo "photo download failed"; exit 1; }
+          # Channels: the newest 2 Shorts land in their own folder.
+          env PATH="/usr/bin:/bin" "$BIN" -n 2 -q 480 -o chan "https://www.youtube.com/@NASA/shorts"
+          n=$(find chan -name "*.mp4" | wc -l); echo "channel videos: $n"
+          [ "$n" -eq 2 ] || { echo "channel download failed"; exit 1; }
 
       - name: Package
         shell: bash

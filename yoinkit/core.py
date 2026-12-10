@@ -131,13 +131,15 @@ def build_options(
     compatible: bool = False,
     on_progress: Callable[[Progress], None] | None = None,
     verbose: bool = False,
+    subfolder: str | None = None,
 ) -> dict:
     fmt, sort = format_for(quality, compatible)
     out = Path(output_dir).expanduser()
+    sub = safe_folder(subfolder).replace("%", "%%") if subfolder else None
     opts: dict = {
         "format": fmt,
         "format_sort": sort,
-        "outtmpl": str(out / "%(extractor_key)s" / "%(title).90B [%(id)s].%(ext)s"),
+        "outtmpl": str(out / "%(extractor_key)s" / (sub or "") / "%(title).90B [%(id)s].%(ext)s"),
         "windowsfilenames": True,
         "noplaylist": True,
         "logger": _QuietLogger(verbose),
@@ -192,12 +194,43 @@ _SITE_FOLDER = {"instagram": "Instagram", "twitter": "Twitter", "tiktok": "TikTo
 def _summary(title, uploader, thumbnail, *, duration=None, max_height=None, photos=0, videos=1) -> dict:
     return {
         "title": title, "uploader": uploader, "thumbnail": thumbnail, "duration": duration,
-        "max_height": max_height, "photos": photos, "videos": videos, "count": photos + videos,
+        "max_height": max_height, "photos": photos, "videos": videos, "count": photos + videos, "kind": "post",
     }
 
 
+def safe_folder(name: str) -> str:
+    """A folder name that is valid on Windows, macOS and Linux."""
+    from yt_dlp.utils import sanitize_filename
+
+    return (sanitize_filename(name.strip()) or "list")[:80].rstrip(". ")
+
+
 def fetch_info(url: str, cookies_from_browser: str | None = None) -> dict:
-    """Metadata only (title, thumbnail, length, best height, photo/video counts) without downloading."""
+    """Metadata only (title, thumbnail, length, best height, photo/video counts) without downloading.
+
+    Playlist, channel and profile links return {"kind": "list", …} with the first items instead.
+    """
+    from . import lists
+
+    if lists.classify(url):
+        listing = lists.read(url, lists.PREVIEW_LIMIT, cookies_from_browser)
+        return {
+            "kind": "list", "list_kind": listing.kind, "title": listing.title, "uploader": listing.uploader,
+            "thumbnail": listing.thumbnail, "count": listing.count, "more": listing.more,
+            "items": listing.entries[:8], "list_url": listing.url,
+        }
+    info = _fetch_one(url, cookies_from_browser)
+    pl = lists.playlist_of(url)
+    if pl:
+        try:
+            listing = lists.read(pl, 1, cookies_from_browser)
+            info["playlist"] = {"url": listing.url, "title": listing.title, "count": listing.count}
+        except Exception:
+            pass
+    return info
+
+
+def _fetch_one(url: str, cookies_from_browser: str | None = None) -> dict:
     opts = {"logger": _QuietLogger(), "noplaylist": True, "skip_download": True, "ignore_no_formats_error": True}
     if cookies_from_browser:
         opts["cookiesfrombrowser"] = (cookies_from_browser,)
@@ -263,14 +296,17 @@ def download(
     compatible: bool = False,
     on_progress: Callable[[Progress], None] | None = None,
     verbose: bool = False,
+    subfolder: str | None = None,
 ) -> Result:
     """Download everything in one post: videos at the chosen quality, plus any photos.
 
     Raises yt_dlp.utils.DownloadError (or another exception) on failure.
     """
     platform = detect_platform(url)
-    opts = build_options(quality, output_dir, cookies_from_browser, compatible, on_progress, verbose)
+    opts = build_options(quality, output_dir, cookies_from_browser, compatible, on_progress, verbose, subfolder)
     folder = Path(output_dir).expanduser() / _SITE_FOLDER.get(platform or "", "Other")
+    if subfolder:
+        folder /= safe_folder(subfolder)
     files: list[str] = []
     title = url
 
