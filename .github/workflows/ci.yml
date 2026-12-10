@@ -21,3 +21,25 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: yoinkit --version
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lint with Mozilla's web-ext
+        working-directory: extension
+        run: |
+          npx --yes web-ext@8 lint --self-hosted --warnings-as-errors=false
+          npx --yes web-ext@8 build --overwrite-dest -a ../dist
+      - name: Run it in Firefox against a live yoinkit
+        run: |
+          pip install -e . selenium
+          yoinkit --ui --no-browser --no-tray -o /tmp/dl &
+          sleep 5
+          python ci/firefox_extension_check.py dist/*.zip

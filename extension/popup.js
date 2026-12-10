@@ -1,4 +1,4 @@
-const { api, supported, call } = self.YOINKIT;
+const { api, supported, call, getPort, setPort, appUrl } = self.YOINKIT;
 const $ = (id) => document.getElementById(id);
 const SITE = { youtube: "YouTube", instagram: "Instagram", twitter: "X", tiktok: "TikTok" };
 const QUALITIES = [["best", "Best"], ["1080", "1080p"], ["720", "720p"], ["audio", "Sound only"]];
@@ -117,6 +117,8 @@ async function main() {
   } catch (e) {
     if (e.offline) {
       note(e.message, "bad");
+      $("port").value = await getPort();
+      $("portform").hidden = false;
     } else {
       // No preview (e.g. a private post): still let the person try.
       info = { kind: "post", title: url, platform: null, videos: 1 };
@@ -127,4 +129,12 @@ async function main() {
 }
 
 $("go").onclick = yoink;
+$("portform").onsubmit = async (e) => {
+  e.preventDefault();
+  try { await setPort($("port").value.trim()); } catch (err) { note(err.message, "bad"); return; }
+  $("portform").hidden = true;
+  $("open").href = await appUrl();
+  main();
+};
+appUrl().then((u) => { $("open").href = u; });
 main();

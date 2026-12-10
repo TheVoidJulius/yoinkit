@@ -44,6 +44,11 @@
   .note.bad { color: var(--marker); }
   .note.ok { color: var(--ok); font-weight: 600; }
   .note a { color: inherit; }
+  .port { margin-top: 10px; display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13px; }
+  .port input { width: 72px; font: 600 14px var(--face); color: var(--ink); background: transparent; border: 0;
+                border-bottom: 2px solid var(--ink); padding: 3px 0; outline: none; }
+  .port input:focus { border-bottom-color: var(--marker); }
+  .port button { background: none; border: 0; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -62,6 +67,11 @@
     <button class="yoink" id="go">Yoink it</button>
   </div>
   <p class="note" id="note" role="status">Looking at this page</p>
+  <form class="port" id="portform" hidden>
+    <label for="port">Using another port?</label>
+    <input id="port" inputmode="numeric" autocomplete="off">
+    <button>Save</button>
+  </form>
 </main>
 <script src="shared.js"></script>
 <script src="popup.js"></script>
