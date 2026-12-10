@@ -12,6 +12,8 @@ requires-python = ">=3.10"
 dependencies = [
     "yt-dlp>=2025.1.1",
     "imageio-ffmpeg>=0.5",
+    "pystray>=0.19",
+    "pillow>=10",
 ]
 keywords = ["video", "downloader", "youtube", "instagram", "twitter", "tiktok", "yt-dlp", "photos", "carousel"]
 classifiers = [

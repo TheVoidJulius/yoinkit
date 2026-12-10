@@ -4,20 +4,21 @@
 #   pyinstaller packaging/yoinkit.spec
 import sys
 
-from PyInstaller.utils.hooks import collect_all, collect_data_files
+from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
 from yoinkit import __version__  # noqa: E402
 
 datas, binaries, hiddenimports = collect_all("imageio_ffmpeg")  # bundles the ffmpeg binary
 datas += collect_data_files("yoinkit")  # the web UI page
-hiddenimports += ["yoinkit.cli", "yoinkit.web", "yoinkit.clipboard", "yoinkit.photos", "yoinkit.lists", "tkinter"]
+hiddenimports += ["yoinkit.cli", "yoinkit.web", "yoinkit.clipboard", "yoinkit.photos", "yoinkit.lists", "yoinkit.tray", "tkinter"]
+hiddenimports += collect_submodules("pystray")
 
 a = Analysis(
     ["entry.py"],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
-    excludes=["pytest", "PIL", "numpy"],
+    excludes=["pytest", "numpy"],
 )
 pyz = PYZ(a.pure)
 
@@ -32,7 +33,11 @@ if sys.platform == "darwin":
         icon="icon.png",
         bundle_identifier="io.github.thevoidjulius.yoinkit",
         version=__version__,
-        info_plist={"CFBundleShortVersionString": __version__, "NSHighResolutionCapable": True},
+        info_plist={
+            "CFBundleShortVersionString": __version__,
+            "NSHighResolutionCapable": True,
+            "LSUIElement": True,  # lives in the menu bar, no Dock icon
+        },
     )
 else:
     exe = EXE(

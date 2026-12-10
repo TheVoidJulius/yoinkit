@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ui", action="store_true", help="open the web UI in your browser")
     parser.add_argument("--port", type=int, default=8765, help="web UI port (default: 8765)")
     parser.add_argument("--no-browser", action="store_true", help="start the web UI without opening a browser tab")
+    parser.add_argument("--no-tray", action="store_true",
+                        help="don't show the system tray / menu bar icon; stop with Ctrl+C instead")
     parser.add_argument("--cookies-from-browser", metavar="BROWSER", choices=BROWSERS,
                         help="use your logged-in browser session (needed for private or age-gated posts, "
                         "and often for Instagram)")
@@ -68,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.ui or not args.urls:
         from .web import serve
 
-        serve(args.port, open_browser=not args.no_browser, **shared)
+        serve(args.port, open_browser=not args.no_browser, tray=not args.no_tray, **shared)
         return 0
 
     from . import lists

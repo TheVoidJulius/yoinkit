@@ -127,24 +127,49 @@ class _Server(ThreadingHTTPServer):
     daemon_threads = True
 
 
-def serve(port: int = 8765, open_browser: bool = True, **manager_kwargs) -> None:
+def serve(port: int = 8765, open_browser: bool = True, tray: bool = True, **manager_kwargs) -> None:
     url = f"http://127.0.0.1:{port}/"
     manager = JobManager(**manager_kwargs)
+    tray_run = None
+
+    def quit_all() -> None:
+        server.shutdown()
+        if tray_run:
+            tray_run.stop()
+
     try:
-        server = _Server(("127.0.0.1", port), make_handler(manager, port, on_quit=lambda: server.shutdown()))
+        server = _Server(("127.0.0.1", port), make_handler(manager, port, on_quit=quit_all))
     except OSError:
-        # Most likely yoinkit is already open (e.g. the .exe was double-clicked twice).
+        # Most likely yoinkit is already open (e.g. the app was opened twice).
         print(f"Port {port} is busy, so yoinkit is probably already running. Opening {url}")
         if open_browser:
             webbrowser.open(url)
         return
-    print(f"yoinkit is running at {url}  (Ctrl+C to stop)")
+    if tray:
+        from . import tray as tray_icon
+
+        tray_run = tray_icon.start(url, manager, lambda: _open_folder(manager.output_dir), server.shutdown)
+
+    print(f"yoinkit is running at {url}")
     print(f"Saving to {manager.output_dir}")
     if open_browser:
         threading.Timer(0.5, webbrowser.open, args=(url,)).start()
     try:
-        server.serve_forever()
+        if tray_run:
+            print("Use the yoinkit icon in the system tray (or menu bar) to open or quit it.")
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            tray_icon.hide_own_console()
+            if not tray_run():  # tray failed to show: keep serving until Quit on the page
+                print("(No system tray here. Press Ctrl+C or use Quit on the page to stop.)")
+                while worker.is_alive():
+                    worker.join(0.5)
+        else:
+            print("Press Ctrl+C to stop.")
+            server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopped.")
+        if tray_run:
+            server.shutdown()
     finally:
         server.server_close()
+        print("yoinkit stopped.")
