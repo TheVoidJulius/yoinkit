@@ -238,8 +238,8 @@ def _fetch_one(url: str, cookies_from_browser: str | None = None) -> dict:
     with yt_dlp.YoutubeDL(opts) as ydl:
         if platform == "tiktok":
             url = photos.tiktok_resolve(ydl, url)
-            if photos.is_tiktok_photo(url):
-                post = photos.tiktok_post(ydl, url)
+            post = photos.tiktok_post(ydl, url) if photos.is_tiktok_photo(url) else _try(photos.tiktok_post, ydl, url)
+            if post and post.photos:
                 return _summary(post.title, None, post.thumbnail, photos=len(post.photos), videos=0)
         if platform == "twitter":
             post = _try(photos.twitter_post, ydl, url)
@@ -335,8 +335,16 @@ def download(
                 save_photos(ydl, post)
                 title = post.title
             else:
-                info = ydl.extract_info(url, download=True)
-                files, title = _video_files(info), info.get("title") or url
+                try:
+                    info = ydl.extract_info(url, download=True)
+                    files, title = _video_files(info), info.get("title") or url
+                except yt_dlp.utils.DownloadError:
+                    # Slideshows are sometimes linked as /video/: fall back to their photos.
+                    post = _try(photos.tiktok_post, ydl, url)
+                    if not (post and post.photos):
+                        raise
+                    save_photos(ydl, post)
+                    title = post.title
 
         elif platform == "twitter":
             post = _try(photos.twitter_post, ydl, url)

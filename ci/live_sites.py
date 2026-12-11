@@ -12,6 +12,8 @@ from pathlib import Path
 from yoinkit import core, lists
 
 TIKTOK_ACCOUNTS = ["nasa", "natgeo", "bbcnews"]
+# Accounts that often post photo slideshows (carousels); checked post by post.
+SLIDESHOW_ACCOUNTS = ["natgeo", "nasa", "bbcnews", "theeconomist", "washingtonpost", "voguemagazine"]
 
 
 def tiktok_entries():
@@ -23,6 +25,29 @@ def tiktok_entries():
         except Exception as exc:  # noqa: BLE001
             print(f"  (tiktok @{name}: {str(exc)[:120]})")
     return None, []
+
+
+def find_slideshow():
+    """Ask TikTok about each recent post until one turns out to be a photo slideshow."""
+    import yt_dlp
+
+    from yoinkit import photos
+
+    with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True}) as ydl:
+        for name in SLIDESHOW_ACCOUNTS:
+            try:
+                entries = lists.read(f"https://www.tiktok.com/@{name}", 25).entries
+            except Exception:  # noqa: BLE001
+                continue
+            for e in entries:
+                try:
+                    post = photos.tiktok_post(ydl, e["url"])
+                except Exception:  # noqa: BLE001
+                    continue
+                if post.photos:
+                    print(f"  slideshow found: {e['url']} ({len(post.photos)} photos)")
+                    return [e["url"]]
+    return []
 
 
 def main() -> int:
@@ -50,7 +75,7 @@ def main() -> int:
     check("TikTok profile listing", lambda: f"@{account}: {len(entries)} items" if entries else (_ for _ in ()).throw(
         RuntimeError("no TikTok profile could be listed")), must=False)
     videos = [e["url"] for e in entries if "/video/" in e["url"]]
-    slides = [e["url"] for e in entries if "/photo/" in e["url"]]
+    slides = [e["url"] for e in entries if "/photo/" in e["url"]] or find_slideshow()
     print("TikTok sample:", [e["url"] for e in entries[:5]])
     if videos:
         check("TikTok video", lambda: files(videos[0]), must=False)
