@@ -1,0 +1,24 @@
+# Real downloads from each site, to notice early when a site changes. Results land in the job summary.
+name: Live site check
+
+on:
+  schedule:
+    - cron: "40 7 * * 1"  # Mondays
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Download from every site
+        run: |
+          set -o pipefail
+          python ci/live_sites.py | tee out.txt
+      - name: Summary
+        if: always()
+        run: sed -n '/^| Check/,$p' out.txt >> "$GITHUB_STEP_SUMMARY"

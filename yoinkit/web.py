@@ -39,7 +39,7 @@ EXTENSION_ORIGINS = ("chrome-extension://", "moz-extension://", "safari-web-exte
 EXTENSION_PATHS = {"/api/info", "/api/download", "/api/jobs"}
 
 
-def make_handler(manager: JobManager, port: int, on_quit=None):
+def make_handler(manager: JobManager, port: int, on_quit=None, updates=None):
     page = resources.files("yoinkit").joinpath("static/index.html").read_bytes()
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
@@ -76,6 +76,23 @@ def make_handler(manager: JobManager, port: int, on_quit=None):
             # The yoinkit browser extension may look up links and start downloads, nothing else.
             return self._from_extension() and self.path in EXTENSION_PATHS
 
+        def _set_folder(self, data: dict) -> None:
+            from . import settings
+
+            try:
+                if data.get("pick"):
+                    chosen = settings.pick_folder(manager.output_dir)
+                    if chosen is None:
+                        return self._json(200, {"output": str(manager.output_dir), "cancelled": True})
+                else:
+                    chosen = data.get("path") or ""
+                folder = settings.usable_folder(chosen)
+            except (ValueError, RuntimeError) as exc:
+                return self._json(400, {"error": str(exc), "type_path": isinstance(exc, RuntimeError)})
+            manager.output_dir = folder
+            settings.save(output_dir=str(folder))
+            return self._json(200, {"output": str(folder)})
+
         def do_OPTIONS(self) -> None:  # CORS preflight from the extension
             if not self._trusted() or not self._from_extension():
                 return self._json(403, {"error": "forbidden"})
@@ -100,7 +117,8 @@ def make_handler(manager: JobManager, port: int, on_quit=None):
             if self.path == "/":
                 return self._send(200, page, "text/html; charset=utf-8")
             if self.path == "/api/jobs":
-                return self._json(200, {"jobs": manager.list(), "output": str(manager.output_dir)})
+                return self._json(200, {"jobs": manager.list(), "output": str(manager.output_dir),
+                                        "update": updates.status() if updates else None})
             self._json(404, {"error": "not found"})
 
         def do_POST(self) -> None:
@@ -127,6 +145,8 @@ def make_handler(manager: JobManager, port: int, on_quit=None):
                 except Exception as exc:  # noqa: BLE001
                     return self._json(400, {"error": str(exc).replace("ERROR: ", "")})
                 return self._json(200, {**info, "url": url, "platform": core.detect_platform(url)})
+            if self.path == "/api/folder":
+                return self._set_folder(data)
             if self.path == "/api/skip":
                 manager.cancel_pending(int(data.get("group") or 0))
                 return self._json(200, {"ok": True})
@@ -151,9 +171,13 @@ class _Server(ThreadingHTTPServer):
     daemon_threads = True
 
 
-def serve(port: int = 8765, open_browser: bool = True, tray: bool = True, **manager_kwargs) -> None:
+def serve(port: int = 8765, open_browser: bool = True, tray: bool = True, update_check: bool = True,
+          **manager_kwargs) -> None:
+    from .updates import UpdateChecker
+
     url = f"http://127.0.0.1:{port}/"
     manager = JobManager(**manager_kwargs)
+    updates = UpdateChecker(update_check)
     tray_run = None
 
     def quit_all() -> None:
@@ -162,13 +186,14 @@ def serve(port: int = 8765, open_browser: bool = True, tray: bool = True, **mana
             tray_run.stop()
 
     try:
-        server = _Server(("127.0.0.1", port), make_handler(manager, port, on_quit=quit_all))
+        server = _Server(("127.0.0.1", port), make_handler(manager, port, on_quit=quit_all, updates=updates))
     except OSError:
         # Most likely yoinkit is already open (e.g. the app was opened twice).
         print(f"Port {port} is busy, so yoinkit is probably already running. Opening {url}")
         if open_browser:
             webbrowser.open(url)
         return
+    updates.start()
     if tray:
         from . import tray as tray_icon
 

@@ -1,0 +1,69 @@
+"""Download real posts from every site and report what works. Run weekly by CI (live-sites.yml).
+
+YouTube video downloads are skipped: YouTube bot-checks GitHub's servers. Everything else is real.
+Prints a table and exits non-zero if a check marked `must` fails.
+"""
+
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+from yoinkit import core, lists
+
+TIKTOK_ACCOUNTS = ["nasa", "natgeo", "bbcnews"]
+
+
+def tiktok_entries():
+    for name in TIKTOK_ACCOUNTS:
+        try:
+            listing = lists.read(f"https://www.tiktok.com/@{name}", 30)
+            if listing.entries:
+                return name, listing.entries
+        except Exception as exc:  # noqa: BLE001
+            print(f"  (tiktok @{name}: {str(exc)[:120]})")
+    return None, []
+
+
+def main() -> int:
+    out = Path(tempfile.mkdtemp())
+    results = []
+
+    def check(name, fn, must=True):
+        try:
+            detail = fn()
+            results.append((name, "ok", detail, must))
+        except Exception as exc:  # noqa: BLE001
+            traceback.print_exc()
+            results.append((name, "FAIL", str(exc).replace("ERROR: ", "")[:160], must))
+
+    def files(url, **kw):
+        r = core.download(url, "480", out, **kw)
+        assert r.files, "no files"
+        return f"{len(r.files)} file(s): {Path(r.files[0]).name[:60]}"
+
+    check("X photos (7)", lambda: files("https://x.com/NASA/status/2130037478379663637"))
+    check("Instagram carousel", lambda: files("https://www.instagram.com/p/DgK2g97F9vn/"), must=False)
+    check("YouTube channel listing", lambda: f"{lists.read('https://www.youtube.com/@NASA/shorts', 5).count} items")
+
+    account, entries = tiktok_entries()
+    check("TikTok profile listing", lambda: f"@{account}: {len(entries)} items" if entries else (_ for _ in ()).throw(
+        RuntimeError("no TikTok profile could be listed")), must=False)
+    videos = [e["url"] for e in entries if "/video/" in e["url"]]
+    slides = [e["url"] for e in entries if "/photo/" in e["url"]]
+    print("TikTok sample:", [e["url"] for e in entries[:5]])
+    if videos:
+        check("TikTok video", lambda: files(videos[0]), must=False)
+    if slides:
+        check("TikTok photo slideshow", lambda: files(slides[0]), must=False)
+    else:
+        results.append(("TikTok photo slideshow", "skip", "no slideshow among the sampled posts", False))
+
+    print("\n| Check | Result | Detail |\n|---|---|---|")
+    for name, res, detail, _ in results:
+        print(f"| {name} | {res} | {detail} |")
+    return 1 if any(res == "FAIL" and must for _, res, _, must in results) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

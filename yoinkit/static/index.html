@@ -32,6 +32,15 @@
   .lede { margin: 14px 0 0; color: var(--mute); max-width: 46ch; }
   .where { text-align: right; font-size: 14px; color: var(--mute); }
   .where b { display: block; color: var(--ink); font-weight: 600; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .update { margin: 22px 0 0; padding: 10px 0 10px 14px; border-left: 3px solid var(--marker); }
+  .update a { color: var(--ink); font-weight: 600; }
+  .where-actions { display: inline-flex; gap: 14px; }
+  .pathform { display: flex; gap: 10px; margin-top: 8px; justify-content: flex-end; }
+  .pathform input { width: 26ch; font: 500 14px var(--face); color: var(--ink); background: transparent; border: 0;
+                    border-bottom: 2px solid var(--ink); padding: 3px 0; outline: none; }
+  .pathform input:focus { border-bottom-color: var(--marker); }
+  .where-msg { display: block; color: var(--marker); max-width: 40ch; margin-left: auto; }
+  .where-msg:empty { display: none; }
   .textbtn { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px;
              text-decoration-color: var(--hair); color: var(--ink); }
   .textbtn:hover { text-decoration-color: var(--ink); }
@@ -134,6 +143,8 @@
     main { padding: 28px 18px 48px; }
     .word { font-size: 58px; }
     .where { text-align: left; }
+    .pathform { justify-content: flex-start; }
+    .where-msg { margin-left: 0; }
     .field input { font-size: 20px; }
     .found { grid-template-columns: 1fr; }
     .strip img, .strip .blank { width: 100%; }
@@ -151,8 +162,19 @@
       <h1 class="word">yoinkit</h1>
       <p class="lede">Paste a link from YouTube, Instagram, X or TikTok. Videos, photos, playlists and whole channels, in the best quality there is.</p>
     </div>
-    <div class="where">Saving to <b id="out">Downloads</b><button class="textbtn" id="open">Open folder</button></div>
+    <div class="where">
+      Saving to <b id="out">Downloads</b>
+      <span class="where-actions"><button class="textbtn" id="change">Change</button><button class="textbtn" id="open">Open folder</button></span>
+      <form class="pathform" id="pathform" hidden>
+        <label class="sr" for="pathin">Folder to save into</label>
+        <input id="pathin" autocomplete="off" spellcheck="false" placeholder="Type a folder path">
+        <button class="textbtn">Use this folder</button>
+      </form>
+      <span class="where-msg" id="wheremsg" role="status"></span>
+    </div>
   </header>
+
+  <p class="update" id="update" hidden></p>
 
   <section class="intake" aria-label="New download">
     <form class="field" id="form">
@@ -472,6 +494,12 @@ async function refresh() {
   try {
     const data = await api("/api/jobs");
     $("out").textContent = data.output; $("out").title = data.output;
+    const up = $("update");
+    if (data.update && up.hidden) {
+      up.replaceChildren(`yoinkit ${data.update.version} is out. Sites change often, so new versions keep downloads working. `);
+      const a = el("a", null, "Get the update"); a.href = data.update.url; a.target = "_blank"; a.rel = "noopener";
+      up.append(a); up.hidden = false;
+    }
     renderJobs(data.jobs);
   } catch { /* server stopped */ }
 }
@@ -489,6 +517,29 @@ document.addEventListener("paste", (e) => {
   if (supported(text)) { $("url").value = text; onUrlChange(); }
 });
 $("open").onclick = () => api("/api/open", {});
+async function setFolder(body) {
+  $("wheremsg").textContent = "";
+  try {
+    const r = await api("/api/folder", body);
+    $("out").textContent = r.output; $("out").title = r.output;
+    $("pathform").hidden = true;
+    return true;
+  } catch (e) {
+    $("wheremsg").textContent = e.message;
+    $("pathform").hidden = false;
+    $("pathin").value = $("pathin").value || $("out").textContent;
+    $("pathin").focus();
+    return false;
+  }
+}
+$("change").onclick = async () => {
+  $("change").disabled = true;
+  $("change").textContent = "Choosing";
+  await setFolder({ pick: true });
+  $("change").disabled = false;
+  $("change").textContent = "Change";
+};
+$("pathform").onsubmit = (e) => { e.preventDefault(); setFolder({ path: $("pathin").value }); };
 $("clear").onclick = () => api("/api/clear", {}).then(refresh);
 $("quit").onclick = async () => {
   const busy = (await api("/api/jobs")).jobs.some((j) => ["queued", "listing", "downloading", "processing"].includes(j.status));

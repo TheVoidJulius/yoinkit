@@ -1,0 +1,54 @@
+# Sites change often and yt-dlp ships fixes quickly. The apps carry their own copy of yt-dlp,
+# so when a new yt-dlp comes out, this releases a new yoinkit patch version with it.
+name: Follow yt-dlp
+
+on:
+  schedule:
+    - cron: "17 6 * * *"  # daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with the newest yt-dlp
+        id: v
+        run: |
+          latest=$(curl -sf https://pypi.org/pypi/yt-dlp/json | python3 -c "import json,sys; print(json.load(sys.stdin)['info']['version'])")
+          have=$(cat packaging/yt-dlp-version.txt)
+          echo "bundled: $have, newest: $latest"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          [ "$latest" != "$have" ] && echo "changed=yes" >> "$GITHUB_OUTPUT" || true
+      - name: Make sure it still works with the new yt-dlp
+        if: steps.v.outputs.changed == 'yes'
+        run: |
+          pip install -e ".[dev]" "yt-dlp==${{ steps.v.outputs.latest }}"
+          pytest -q
+      - name: Release a patch version
+        if: steps.v.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.v.outputs.latest }}
+        run: |
+          new=$(python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path("yoinkit/__init__.py"); s = p.read_text()
+          major, minor, patch = map(int, re.search(r'__version__ = "(\d+)\.(\d+)\.(\d+)"', s).groups())
+          new = f"{major}.{minor}.{patch + 1}"
+          p.write_text(re.sub(r'__version__ = "[^"]+"', f'__version__ = "{new}"', s))
+          print(new)
+          PY
+          )
+          echo "$LATEST" > packaging/yt-dlp-version.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "v$new: update to yt-dlp $LATEST"
+          git tag "v$new"
+          git push origin HEAD "v$new"
+          # A tag pushed by this workflow doesn't start other workflows, so start the release directly.
+          gh workflow run release.yml --ref "v$new"
