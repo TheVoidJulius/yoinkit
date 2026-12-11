@@ -65,7 +65,8 @@ def main() -> int:
     def files(url, **kw):
         r = core.download(url, "480", out, **kw)
         assert r.files, "no files"
-        return f"{len(r.files)} file(s): {Path(r.files[0]).name[:60]}"
+        names = sorted({Path(f).suffix for f in r.files})
+        return f"{len(r.files)} file(s) {','.join(names)}: {Path(r.files[0]).stem[:50]}"
 
     check("X photos (7)", lambda: files("https://x.com/NASA/status/2130037478379663637"))
     check("Instagram carousel", lambda: files("https://www.instagram.com/p/DgK2g97F9vn/"), must=False)
@@ -77,10 +78,15 @@ def main() -> int:
     videos = [e["url"] for e in entries if "/video/" in e["url"]]
     slides = [e["url"] for e in entries if "/photo/" in e["url"]] or find_slideshow()
     print("TikTok sample:", [e["url"] for e in entries[:5]])
+    videos = [v for v in videos if v not in slides]
     if videos:
         check("TikTok video", lambda: files(videos[0]), must=False)
     if slides:
-        check("TikTok photo slideshow", lambda: files(slides[0]), must=False)
+        def slideshow():
+            detail = files(slides[0])
+            assert not detail.startswith("1 file"), f"expected every photo, got {detail}"
+            return detail
+        check("TikTok photo slideshow", slideshow, must=False)
     else:
         results.append(("TikTok photo slideshow", "skip", "no slideshow among the sampled posts", False))
 

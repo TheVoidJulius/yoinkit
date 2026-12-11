@@ -328,23 +328,19 @@ def download(
 
         elif platform == "tiktok":
             url = photos.tiktok_resolve(ydl, url)
+            # Slideshows can be linked as /photo/ or /video/, so ask TikTok for photos first.
             if photos.is_tiktok_photo(url):
                 post = photos.tiktok_post(ydl, url)
                 if not post.photos:
                     raise RuntimeError("This TikTok photo post has no images that can be downloaded.")
+            else:
+                post = _try(photos.tiktok_post, ydl, url)
+            if post and post.photos:
                 save_photos(ydl, post)
                 title = post.title
             else:
-                try:
-                    info = ydl.extract_info(url, download=True)
-                    files, title = _video_files(info), info.get("title") or url
-                except yt_dlp.utils.DownloadError:
-                    # Slideshows are sometimes linked as /video/: fall back to their photos.
-                    post = _try(photos.tiktok_post, ydl, url)
-                    if not (post and post.photos):
-                        raise
-                    save_photos(ydl, post)
-                    title = post.title
+                info = ydl.extract_info(url, download=True)
+                files, title = _video_files(info), info.get("title") or url
 
         elif platform == "twitter":
             post = _try(photos.twitter_post, ydl, url)
