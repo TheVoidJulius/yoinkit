@@ -25,12 +25,14 @@
   <a href="https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-macos-intel.dmg"><b>⬇ macOS (Intel)</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-linux-x64.tar.gz"><b>⬇ Linux</b></a>
+  <br><sub>or visit <a href="https://thevoidjulius.github.io/yoinkit/">thevoidjulius.github.io/yoinkit</a>, which picks the right one for you</sub>
 </p>
 
 <br>
 
 <p align="center">
-  <img src="docs/screenshots/preview.png" alt="Pasting a YouTube link shows the video as a film frame with its title, and quality choices with Best (4K) circled in red pencil" width="760">
+  <img src="docs/demo.gif" alt="Demo: a YouTube Short is pasted and saved in 1080p, then an X post with seven photos; each download shows as a film negative that develops into the picture, then gets a green tick" width="760">
+  <br><sub>Real speed, 20 seconds. <a href="https://thevoidjulius.github.io/yoinkit/">Website</a></sub>
 </p>
 
 ---

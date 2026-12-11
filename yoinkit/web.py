@@ -170,6 +170,12 @@ class _Server(ThreadingHTTPServer):
     allow_reuse_address = sys.platform != "win32"
     daemon_threads = True
 
+    def handle_error(self, request, client_address) -> None:
+        # The page cancels a link lookup when the link changes; that's not worth a traceback.
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
+
 
 def serve(port: int = 8765, open_browser: bool = True, tray: bool = True, update_check: bool = True,
           **manager_kwargs) -> None:

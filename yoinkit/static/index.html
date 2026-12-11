@@ -40,7 +40,7 @@
                     border-bottom: 2px solid var(--ink); padding: 3px 0; outline: none; }
   .pathform input:focus { border-bottom-color: var(--marker); }
   .where-msg { display: block; color: var(--marker); max-width: 40ch; margin-left: auto; }
-  .where-msg:empty { display: none; }
+  .where-msg:empty, .pathform[hidden], .update[hidden] { display: none; }
   .textbtn { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px;
              text-decoration-color: var(--hair); color: var(--ink); }
   .textbtn:hover { text-decoration-color: var(--ink); }
@@ -254,8 +254,8 @@ function clock(s) {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
-async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function api(path, body, signal) {
+  const r = await fetch(path, body === undefined ? { signal } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   const data = await r.json();
   if (!r.ok) throw new Error(data.error || r.statusText);
   return data;
@@ -349,12 +349,23 @@ function renderChoices() {
   }
 }
 
+// Look a link up only once typing pauses, and cancel the previous lookup: each one can take
+// seconds, and the browser only allows a few connections to the app at a time.
+let lookupTimer = null, lookupAbort = null;
+function onUrlInput() {
+  clearTimeout(lookupTimer);
+  $("go").disabled = !supported($("url").value);
+  lookupTimer = setTimeout(onUrlChange, 350);
+}
 async function onUrlChange() {
+  clearTimeout(lookupTimer);
   const url = supported($("url").value);
   $("msg").textContent = "";
   $("go").disabled = !url;
-  if (!url) { $("found").classList.remove("show"); current = info = null; renderChoices(); return; }
+  if (!url) { lookupAbort?.abort(); $("found").classList.remove("show"); current = info = null; renderChoices(); return; }
   if (url === current) return;
+  lookupAbort?.abort();
+  const abort = lookupAbort = new AbortController();
   current = url; info = null; wholeList = false;
   const seq = ++infoSeq;
   $("found").classList.add("show");
@@ -363,12 +374,12 @@ async function onUrlChange() {
   $("fby").textContent = SITE[siteOf(url)];
   $("alt").hidden = true;
   try {
-    const data = await api("/api/info", { url });
+    const data = await api("/api/info", { url }, abort.signal);
     if (seq !== infoSeq) return;
     info = data;
     renderFound(); renderChoices();
   } catch (e) {
-    if (seq !== infoSeq) return;
+    if (seq !== infoSeq || e.name === "AbortError") return;
     $("strip").className = "strip";
     $("ftitle").textContent = "No preview for this link";
     $("fby").textContent = e.message;
@@ -504,7 +515,7 @@ async function refresh() {
   } catch { /* server stopped */ }
 }
 
-$("url").addEventListener("input", onUrlChange);
+$("url").addEventListener("input", onUrlInput);
 $("form").addEventListener("submit", (e) => { e.preventDefault(); download(); });
 $("go").onclick = download;
 $("paste").onclick = async () => {
