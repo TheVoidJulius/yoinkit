@@ -175,6 +175,12 @@ This also unlocks private, age-restricted and members-only videos you can see in
 </details>
 
 <details>
+<summary><b>Where do my files go? Can I change it?</b></summary>
+
+Into `Downloads/yoinkit`, in a folder per site (and per playlist or channel). Click **Change** next to "Saving to" at the top of the app to pick another folder; yoinkit remembers it. On the command line, `-o <folder>` overrides it for that run.
+</details>
+
+<details>
 <summary><b>The video won't play on my TV / phone / old player</b></summary>
 
 "Best" on YouTube is often AV1, a newer codec. VLC, browsers and Windows 11 handle it, but some devices don't. Use `--compatible` to get H.264/AAC instead.
@@ -183,7 +189,7 @@ This also unlocks private, age-restricted and members-only videos you can see in
 <details>
 <summary><b>A site stopped working</b></summary>
 
-Sites change constantly. yoinkit uses <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> under the hood, which gets fixed fast. Grab the newest yoinkit release, or with Python run `pip install -U yt-dlp`. Still broken? <a href="https://github.com/TheVoidJulius/yoinkit/issues/new">Open an issue</a> with the link.
+Sites change constantly. yoinkit uses <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> under the hood, which gets fixed fast, and a new yoinkit is released automatically within a day of every yt-dlp update. The app shows **"yoinkit x.y.z is out"** at the top when there's a newer version: download it and replace the old one. With Python, run `pip install -U yt-dlp`. Still broken? <a href="https://github.com/TheVoidJulius/yoinkit/issues/new/choose">Report it</a> with the link.
 </details>
 
 <details>
@@ -191,7 +197,7 @@ Sites change constantly. yoinkit uses <a href="https://github.com/yt-dlp/yt-dlp"
 
 Yes, for YouTube playlists and channels (`youtube.com/@name`, `/videos`, `/shorts`, `/streams`) and TikTok profiles. Pick how many of the newest you want; each video downloads on its own, so one failure doesn't stop the rest, and **Skip the rest** stops the ones not started yet. Got a video link that's part of a playlist (`watch?v=…&list=…`)? The preview offers the whole playlist too.
 
-Whole Instagram and X profiles don't work: both sites only show profiles to logged-in users. For Instagram you can try `--cookies-from-browser chrome`. TikTok profiles are untested, because TikTok is blocked where yoinkit is developed.
+Whole Instagram and X profiles don't work: both sites only show profiles to logged-in users. For Instagram you can try `--cookies-from-browser chrome`.
 </details>
 
 <details>
@@ -265,7 +271,15 @@ Pull requests are welcome. Pick something from the list or [open an issue](https
 
 ## ⚖️ Use it responsibly
 
-Only download videos you own or have permission to save. Respect creators and each platform's terms. yoinkit does not bypass DRM or paywalls.
+yoinkit is a tool for saving things you're allowed to save: your own uploads, public-domain and Creative Commons media, material you have the creator's permission for, and copies for personal uses the law in your country allows.
+
+- **You are responsible for what you download.** Downloading copyrighted material without permission may be illegal where you live, and it can break the terms of service of YouTube, Instagram, X and TikTok.
+- **yoinkit does not get around protection.** It doesn't break DRM, paywalls, private accounts or logins. It only reaches what you could already watch in your browser (with `--cookies-from-browser`, what *your own* account can see).
+- **Respect creators.** Don't re-upload other people's work, and credit them when you share.
+- **No warranty.** yoinkit is provided as is, under the MIT license; the authors aren't liable for how it's used.
+- **Not affiliated** with YouTube/Google, Instagram/Meta, X Corp or TikTok/ByteDance. Their names are used only to say which sites yoinkit works with.
+
+Rights holders with a concern: please [open an issue](https://github.com/TheVoidJulius/yoinkit/issues) or contact the maintainer through GitHub.
 
 ## 📄 License
 

@@ -1,0 +1,49 @@
+name: Something doesn't download
+description: A link fails, saves the wrong thing, or the app misbehaves.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Sites change often, so first check you have the [latest yoinkit](https://github.com/TheVoidJulius/yoinkit/releases/latest): the app shows a notice at the top when an update is out.
+  - type: input
+    id: link
+    attributes:
+      label: The link
+      description: A public link that fails. Remove anything private.
+      placeholder: https://www.youtube.com/watch?v=...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Copy the error text from the downloads list, or describe what went wrong.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: yoinkit version
+      description: Run `yoinkit --version`, or look at the file name you downloaded.
+      placeholder: 0.7.0
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How you run it
+      options:
+        - Windows app (.exe)
+        - Mac app (Apple Silicon)
+        - Mac app (Intel)
+        - Linux app
+        - pip / from source
+        - Browser extension
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Quality you picked, whether you use --cookies-from-browser, your country if the site may be region-locked.
