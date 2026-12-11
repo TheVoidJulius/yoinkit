@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yoinkit: save videos, photos and whole channels</title>
+<meta name="description" content="Free app for Windows, Mac and Linux. Paste a YouTube, Instagram, X or TikTok link and save the video, photos, playlist or channel in the best quality.">
+<meta property="og:title" content="yoinkit">
+<meta property="og:description" content="Paste a link. Get the video, the photos, or the whole channel, in the best quality there is.">
+<meta property="og:image" content="https://thevoidjulius.github.io/yoinkit/channel.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --table: #eef2f3; --glow: #f8fbfb; --ink: #1f2a30; --mute: #5f6e76; --hair: #cfd8dc;
+    --film: #3b2a1e; --film-deep: #2b1e15; --edge: #e8a23b; --marker: #d3242b;
+    --face: "Bahnschrift", "DIN Alternate", "DIN Next", "Avenir Next", "Roboto", system-ui, sans-serif;
+    --narrow: "Bahnschrift Condensed", "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", var(--face);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--table); }
+  body { margin: 0; color: var(--ink); font: 18px/1.5 var(--face);
+         background: radial-gradient(ellipse 80% 50% at 30% 10%, var(--glow), var(--table) 70%) no-repeat; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--hair); }
+  a:hover { text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--marker); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 16px; }
+  nav .mark { font: 700 26px/1 var(--narrow); letter-spacing: -0.03em; text-decoration: none; }
+  nav .links { display: flex; gap: 22px; color: var(--mute); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 48px 0 80px; }
+  h1 { font: 700 clamp(64px, 9vw, 112px)/0.84 var(--narrow); letter-spacing: -0.04em; margin: 0; }
+  .lede { font-size: 21px; color: var(--mute); margin: 22px 0 30px; max-width: 30ch; }
+  .get { display: inline-block; background: var(--marker); color: #fff; text-decoration: none; border-radius: 4px;
+         padding: 16px 26px; font: 700 21px/1 var(--narrow); letter-spacing: .02em; }
+  .get:hover { background: #b81d23; }
+  .get small { display: block; font: 500 13px/1.2 var(--face); letter-spacing: 0; opacity: .85; margin-top: 6px; }
+  .others { margin: 14px 0 0; font-size: 15px; color: var(--mute); }
+  .others a { margin-right: 12px; }
+  .free { margin: 26px 0 0; font-size: 15px; color: var(--mute); }
+
+  /* The film frame that develops on load: the app's own progress effect, played once. */
+  .shot { position: relative; padding: 22px 10px 30px; border-radius: 4px;
+          background: radial-gradient(circle, var(--table) 0 3px, transparent 3.5px) 0 6px / 14px 11px repeat-x, var(--film);
+          box-shadow: 0 40px 80px -40px rgba(31, 42, 48, .45); transform: rotate(-1.5deg); }
+  .pic { position: relative; overflow: hidden; background: var(--film-deep); aspect-ratio: 2008 / 1212; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pic .neg { filter: invert(1) sepia(.55) saturate(.7) hue-rotate(160deg) brightness(.92); }
+  .pic .pos { clip-path: inset(0 0 0 0); animation: develop 2.6s cubic-bezier(.5, 0, .3, 1) .5s both; }
+  .edge { position: absolute; left: 14px; right: 14px; bottom: 9px; font: 600 12px/1 var(--narrow); letter-spacing: .16em;
+          color: var(--edge); display: flex; justify-content: space-between; white-space: pre; }
+  @keyframes develop { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+  /* Sections */
+  section { padding: 72px 0; border-top: 1px solid var(--hair); }
+  h2 { font: 700 44px/1 var(--narrow); letter-spacing: -0.02em; margin: 0 0 28px; }
+  .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .ways h3 { font: 600 21px/1.2 var(--face); margin: 0 0 8px; }
+  .ways p { margin: 0; color: var(--mute); }
+  kbd { font: 600 15px var(--face); border: 1px solid var(--hair); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: var(--glow); }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 40px; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair), 0 24px 50px -30px rgba(31, 42, 48, .4); }
+  figcaption { margin-top: 12px; color: var(--mute); font-size: 16px; }
+
+  .sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .sites h3 { font: 700 28px/1 var(--narrow); margin: 0 0 10px; }
+  .sites ul { margin: 0; padding: 0; list-style: none; color: var(--mute); }
+  .sites li { padding: 3px 0; }
+
+  .demo video, .demo img { width: 100%; display: block; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair); background: var(--glow); }
+
+  .fine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .fine h3 { font: 600 21px/1.2 var(--face); margin: 0 0 8px; }
+  .fine p { color: var(--mute); margin: 0 0 18px; max-width: 52ch; }
+  code { font: 500 15px ui-monospace, Consolas, monospace; background: var(--glow); border: 1px solid var(--hair); border-radius: 4px; padding: 1px 5px; }
+
+  footer { border-top: 1px solid var(--hair); padding: 28px 0 48px; color: var(--mute); font-size: 15px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero, .pair, .fine { grid-template-columns: 1fr; }
+    .hero { gap: 40px; padding-top: 24px; }
+    .ways { grid-template-columns: 1fr; gap: 28px; }
+    .sites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    nav .links a:not(:last-child) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pic .pos { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="mark" href="./">yoinkit</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#sites">Sites</a>
+      <a href="https://github.com/TheVoidJulius/yoinkit">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Paste a link. Keep the video.</h1>
+      <p class="lede">A free app that saves videos, photos, playlists and whole channels from YouTube, Instagram, X and TikTok, in the best quality there is.</p>
+      <a class="get" id="get" href="https://github.com/TheVoidJulius/yoinkit/releases/latest">Download yoinkit<small id="getfor">Windows, Mac and Linux</small></a>
+      <p class="others" id="others">
+        <a href="https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-windows-x64.exe">Windows</a>
+        <a href="https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-macos-apple-silicon.dmg">Mac (Apple Silicon)</a>
+        <a href="https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-macos-intel.dmg">Mac (Intel)</a>
+        <a href="https://github.com/TheVoidJulius/yoinkit/releases/latest/download/yoinkit-linux-x64.tar.gz">Linux</a>
+      </p>
+      <p class="free">Free and open source. No account, no ads, nothing uploaded anywhere.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="pic">
+        <img class="neg" src="downloads.png" alt="">
+        <img class="pos" src="downloads.png" alt="">
+      </div>
+      <div class="edge"><span>YOINKIT</span><span>4K   PHOTOS   CHANNELS</span></div>
+    </div>
+  </header>
+
+  <section id="how">
+    <h2>Three ways to grab something</h2>
+    <div class="ways">
+      <div><h3>Paste it in the app</h3><p>yoinkit opens in your browser. Paste a link, or press <kbd>Ctrl</kbd> <kbd>V</kbd> anywhere on the page, pick a quality and click Yoink it.</p></div>
+      <div><h3>Click the browser button</h3><p>Add the extension for Firefox, Edge or Chrome. On a video, post or channel page, one click sends it to yoinkit. Or right-click any link → Yoink this link.</p></div>
+      <div><h3>Just copy the link</h3><p>Clipboard mode watches what you copy. Copy a link in any app, and it's already downloading.</p></div>
+    </div>
+    <div class="pair">
+      <figure><img src="preview.png" alt="The yoinkit app showing a 4K YouTube video ready to download, with Best (4K) circled in red" width="1120" height="720">
+        <figcaption>Paste a link and see what you'll get, up to 4K.</figcaption></figure>
+      <figure><img src="channel.png" alt="A NASA channel shown as a film strip of its newest videos, with Newest 25 circled" width="1120" height="720">
+        <figcaption>Whole channels and playlists: choose how many of the newest.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="demo" id="demo" hidden>
+    <h2>Twenty seconds of yoinkit</h2>
+    <video src="demo.mp4" poster="preview.png" controls muted playsinline preload="none" width="1280" height="800"></video>
+  </section>
+
+  <section id="sites">
+    <h2>What it can save</h2>
+    <div class="sites">
+      <div><h3>YouTube</h3><ul><li>Videos up to 4K</li><li>Shorts</li><li>Playlists</li><li>Whole channels</li><li>Sound only (MP3)</li></ul></div>
+      <div><h3>Instagram</h3><ul><li>Reels and video posts</li><li>Photo posts</li><li>Carousels, every slide</li></ul></div>
+      <div><h3>X</h3><ul><li>Videos</li><li>Photo posts, original size</li></ul></div>
+      <div><h3>TikTok</h3><ul><li>Videos</li><li>Photo slideshows</li><li>Whole profiles</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="fine">
+      <div>
+        <h3>Opening it the first time</h3>
+        <p>yoinkit isn't signed by Microsoft or Apple yet, so your computer asks before opening it. On Windows, click <b>More info → Run anyway</b>. On a Mac, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</p>
+        <h3>Keeping it working</h3>
+        <p>Sites change often. A new yoinkit comes out automatically whenever its download engine, <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, gets a fix, and the app tells you when there's an update.</p>
+      </div>
+      <div>
+        <h3>Use it responsibly</h3>
+        <p>Save what you're allowed to: your own uploads, public-domain and Creative Commons media, and things you have permission for. yoinkit doesn't break DRM, paywalls or private accounts, and isn't affiliated with any of these sites.</p>
+        <h3>Private by design</h3>
+        <p>Everything happens on your computer. No accounts, no analytics. <a href="https://github.com/TheVoidJulius/yoinkit/blob/main/docs/PRIVACY.md">Privacy policy</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>yoinkit is MIT-licensed. Built on <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> and <a href="https://ffmpeg.org">FFmpeg</a>.</span>
+    <span><a href="https://github.com/TheVoidJulius/yoinkit/issues/new/choose">Report a problem</a></span>
+  </footer>
+</div>
+
+<script>
+  // Point the big button at the right file for this computer.
+  (async () => {
+    const base = "https://github.com/TheVoidJulius/yoinkit/releases/latest/download/";
+    const ua = navigator.userAgent;
+    let file = null, label = null;
+    if (/Windows/.test(ua)) { file = "yoinkit-windows-x64.exe"; label = "for Windows"; }
+    else if (/Mac OS X|Macintosh/.test(ua) && !/iPhone|iPad/.test(ua)) {
+      file = "yoinkit-macos-apple-silicon.dmg"; label = "for Mac with Apple Silicon";
+      try {
+        const hints = await navigator.userAgentData?.getHighEntropyValues(["architecture"]);
+        if (hints && hints.architecture === "x86") { file = "yoinkit-macos-intel.dmg"; label = "for Mac with Intel"; }
+      } catch {}
+    }
+    else if (/Linux/.test(ua) && !/Android/.test(ua)) { file = "yoinkit-linux-x64.tar.gz"; label = "for Linux"; }
+    if (file) {
+      document.getElementById("get").href = base + file;
+      document.getElementById("getfor").textContent = label + ", or pick another system below";
+    }
+  })();
+  // Show the demo once it's been added to the site.
+  fetch("demo.mp4", { method: "HEAD" }).then((r) => { if (r.ok) document.getElementById("demo").hidden = false; }).catch(() => {});
+</script>
+</body>
+</html>
